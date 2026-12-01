@@ -1,0 +1,44 @@
+/* auth/assets/auth.css — M2 page styling (brand colours from the hornbill logo).
+   Loaded by _layout_top.php on every login/register page, even when M3's header is used.
+   If M3 later adds these colours to the shared theme, this file can be trimmed. */
+:root {
+  --sr-green: #1a4931;
+  --sr-green-dark: #143826;
+  --sr-rust: #b45a35;
+  --sr-gold: #c9ae65;
+  --sr-cream: #faf7f0;
+  --sr-border: #e6dfcf;
+}
+body { background: var(--sr-cream); }
+
+.auth-page a:not(.btn):not(.nav-link) { color: var(--sr-rust); font-weight: 600; text-decoration: none; }
+.auth-page a:not(.btn):not(.nav-link):hover { text-decoration: underline; }
+
+.auth-page .card { border: 1px solid var(--sr-border); border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+.auth-logo { display: block; height: 72px; width: auto; margin: 0 auto 12px; }
+.text-brand { color: var(--sr-green); font-weight: 700; }
+
+.auth-page .btn-primary {
+  --bs-btn-bg: var(--sr-green); --bs-btn-border-color: var(--sr-green);
+  --bs-btn-hover-bg: var(--sr-green-dark); --bs-btn-hover-border-color: var(--sr-green-dark);
+  --bs-btn-active-bg: #0f2b1d; --bs-btn-active-border-color: #0f2b1d;
+  --bs-btn-focus-shadow-rgb: 26, 73, 49;
+}
+.auth-page .btn-outline-primary {
+  --bs-btn-color: var(--sr-green); --bs-btn-border-color: var(--sr-green);
+  --bs-btn-hover-bg: var(--sr-green); --bs-btn-hover-border-color: var(--sr-green); --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--sr-green); --bs-btn-active-border-color: var(--sr-green); --bs-btn-active-color: #fff;
+}
+
+/* Buyer / Seller tabs */
+.auth-page .nav-pills { background: #f1ede4 !important; border-color: var(--sr-border) !important; }
+.auth-page .nav-pills .nav-link { color: var(--sr-green); font-weight: 600; }
+.auth-page .nav-pills .nav-link.active { background: var(--sr-green); color: #fff; }
+
+/* Form focus colour */
+.auth-page .form-control:focus, .auth-page .form-select:focus, .auth-page .form-check-input:focus {
+  border-color: var(--sr-green); box-shadow: 0 0 0 .2rem rgba(26,73,49,.2);
+}
+.auth-page .form-check-input:checked { background-color: var(--sr-green); border-color: var(--sr-green); }
+.auth-page .form-label { font-weight: 600; }
+.auth-page .alert-success { background: #dfeadf; border-color: #c7dcc8; color: var(--sr-green); }

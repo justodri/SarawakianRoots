@@ -102,3 +102,11 @@ sarawakianroots/
 | `seller/` | Member 6 |
 | `admin/index.php`, `admin/approvals.php`, `admin/products.php`, `admin/reports.php`, `api/reports.php` | Member 7 |
 | `includes/security.php`, `includes/audit.php`, `admin/audit-log.php`, `errors/`, `.github/` | Member 8 |
+
+## Business Rules (Draft -Audrey)
+
+1. **Commission:** The platform charges an 8% commission on order items in Food & Snacks and 10% on other categories, `commission_rate` and `commission_amount` per row in `order_items` are stored to remain unaffected by rate changes.
+2. **Seller Verification:** Sellers must verify their profiles under reviewing by admin where `verification_status` in `seller_profiles` : `pending`, `approved`, or `rejected` and `verification_fee` seller need pay the fees before listing available products.
+3. **Fees & Vouchers:** Orders calculate `subtotal`, `delivery_fee`, `service_fee`, `discount_amount`, and `total` on checkout. Vouchers (`vouchers`) apply only when `voucher_status = 'active'`, `expiry_date` has not passed, `min_spend` is met, and `first_purchase_only` conditions are satisfied, with at most one voucher per order.
+4. **Order Flow:** Order status moves through `pending -> paid -> processing -> shipped -> delivered` (with `cancelled` and `refunded` states where applicable), logging transitions in `order_status_history` and tracking per-seller fulfillment in `deliveries`.
+5. **Reviews, Loyalty & Payouts:** Buyers can leave one rating (`1` to `5`) per product in `reviews` after purchase/delivery, earn or redeem points recorded in `loyalty_transactions`, and settle seller earnings (`gross_amount`, `commission_amount`, `net_amount`, `payout_status`) in `seller_payouts`.
