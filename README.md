@@ -1,90 +1,104 @@
-# SarawakianRoots 
-Project Structure:
+#SarawakianRoots
+## Project Structure
+
+```
 sarawakianroots/
+├── index.php                  # Home page
+├── .htaccess                  # Security rules
+├── .gitignore                 # Ignores config.php and uploads/
+├── README.md
 │
-├── index.php                  # Home page (M3)
-├── .htaccess                  # Security rules, blocks /includes and /database (M8)
-├── .gitignore                 # Ignores config.php and uploads (M8)
-├── README.md                  # Setup steps, live URL, test accounts (M1)
+├── includes/                  # Shared code (not opened directly)
+│   ├── config.example.php     # Template for config.php
+│   ├── db.php                 # PDO database connection
+│   ├── auth.php               # requireLogin(), requireSeller(), requireAdmin()
+│   ├── security.php           # CSRF token, output escaping, headers
+│   ├── audit.php              # logAction()
+│   ├── orders.php             # changeOrderStatus()
+│   ├── header.php             # Shared header and menu
+│   └── footer.php             # Shared footer
 │
-├── includes/                  # Shared code – never opened directly in the browser
-│   ├── config.example.php     # Template with blank DB details (M1)
-│   ├── config.php             # Real DB details – NOT in GitHub (each member)
-│   ├── db.php                 # PDO connection (M1)
-│   ├── auth.php               # requireLogin(), requireSeller(), requireAdmin() (M2)
-│   ├── security.php           # CSRF token, escaping, headers (M8)
-│   ├── audit.php              # logAction() (M8)
-│   ├── orders.php             # changeOrderStatus() (M5)
-│   ├── header.php             # Shared header + menu by role (M3)
-│   └── footer.php             # Shared footer (M3)
-│
-├── auth/                      # M2
+├── auth/                      # Accounts and roles
 │   ├── register.php
 │   ├── login.php
 │   ├── logout.php
 │   ├── profile.php
 │   └── become-seller.php
 │
-├── catalog/                   # M3
-│   ├── index.php              # Product list + search/filters
+├── catalog/                   # Products
+│   ├── index.php              # Product list, search and filters
 │   └── product.php            # Product details
 │
-├── shops/                     # M3
+├── shops/                     # Seller shops
 │   ├── index.php              # List of sellers
 │   └── shop.php               # One seller's shop page
 │
-├── cart/                      # M4
+├── cart/
 │   ├── index.php              # Cart page
-│   └── cart-action.php        # Add/update/remove (AJAX)
+│   └── cart-action.php        # Add, update, remove
 │
-├── checkout/                  # M5
+├── checkout/
 │   ├── index.php              # Checkout page
-│   ├── process.php            # The database transaction
-│   ├── payment.php            # Dummy payment (success/fail)
+│   ├── process.php            # Checkout transaction
+│   ├── payment.php            # Dummy payment
 │   └── receipt.php
 │
-├── orders/                    # M2 (buyer view) + M5 (status logic)
-│   ├── index.php              # My order history
-│   └── order.php              # One order + status
+├── orders/                    # Buyer orders
+│   ├── index.php              # Order history
+│   └── order.php              # Order details and status
 │
-├── seller/                    # M6 – Seller Centre
+├── seller/                    # Seller Centre
 │   ├── index.php              # Seller dashboard
 │   ├── products.php           # My products
-│   ├── product-form.php       # Add/edit product
-│   └── orders.php             # Orders with my products + earnings
+│   ├── product-form.php       # Add or edit product
+│   └── orders.php             # Orders and earnings
 │
-├── admin/
-│   ├── index.php              # KPI dashboard (M7)
-│   ├── approvals.php          # Product approval queue (M7)
-│   ├── products.php           # Edit price/stock, deactivate (M7)
-│   ├── reports.php            # Transactions report (M7)
-│   ├── users.php              # Buyers + sellers, suspend (M2)
-│   ├── categories.php         # Category CRUD (M4)
-│   ├── settings.php           # Commission rate (M4)
-│   ├── orders.php             # Update order status (M5)
-│   └── audit-log.php          # Audit log viewer (M8)
+├── admin/                     # Admin area
+│   ├── index.php              # KPI dashboard
+│   ├── approvals.php          # Product approval queue
+│   ├── products.php           # Price, stock, deactivate
+│   ├── reports.php            # Transactions report
+│   ├── users.php              # Buyers and sellers
+│   ├── categories.php         # Category management
+│   ├── settings.php           # Commission rate
+│   ├── orders.php             # Order status
+│   └── audit-log.php          # Audit log viewer
 │
 ├── api/                       # JSON endpoints for fetch()
-│   ├── products.php           # Catalogue AJAX (M3)
-│   ├── cart.php               # Cart totals AJAX (M4)
-│   └── reports.php            # Dashboard chart data (M7)
+│   ├── products.php           # Catalogue data
+│   ├── cart.php               # Cart totals
+│   └── reports.php            # Dashboard chart data
 │
 ├── assets/
-│   ├── css/style.css          # Your own CSS on top of Bootstrap (M3)
-│   ├── js/                    # One JS file per module: catalog.js, cart.js, dashboard.js...
+│   ├── css/                   # style.css
+│   ├── js/                    # catalog.js, cart.js, dashboard.js, ...
 │   └── images/                # Logo, banners, seed product images
 │
-├── uploads/                   # Seller product images (M6) – NOT in GitHub
-│   └── .htaccess              # Blocks running PHP in this folder (M8)
+├── uploads/                   # Seller product images (not in GitHub)
+│   └── .htaccess              # Blocks PHP execution
 │
-├── errors/                    # Custom error pages (M8)
+├── errors/
 │   ├── 404.php
 │   └── 500.php
 │
-├── database/                  # M1
+├── database/
 │   ├── schema.sql             # All 12 tables
-│   ├── seed.sql               # Categories, sellers, products, test accounts
-│   └── changes/               # 001_add_sellers.sql, 002_..., run in order
+│   ├── seed.sql               # Sample data and test accounts
+│   └── changes/               # Database changes, run in order
 │
 └── .github/workflows/
-    └── deploy.yml             # Auto-deploy to InfinityFree (M8)
+    └── deploy.yml             # Auto-deploy to InfinityFree
+```
+
+## Folder Ownership
+
+| Folder | Owner |
+|---|---|
+| `database/`, `includes/db.php` | Member 1 |
+| `auth/`, `orders/`, `admin/users.php`, `includes/auth.php` | Member 2 |
+| `index.php`, `catalog/`, `shops/`, `api/products.php`, `includes/header.php`, `includes/footer.php` | Member 3 |
+| `cart/`, `api/cart.php`, `admin/categories.php`, `admin/settings.php` | Member 4 |
+| `checkout/`, `admin/orders.php`, `includes/orders.php` | Member 5 |
+| `seller/` | Member 6 |
+| `admin/index.php`, `admin/approvals.php`, `admin/products.php`, `admin/reports.php`, `api/reports.php` | Member 7 |
+| `includes/security.php`, `includes/audit.php`, `admin/audit-log.php`, `errors/`, `.github/` | Member 8 |
