@@ -32,3 +32,18 @@ function validateCSRFToken($token) {
         && is_string($token)
         && hash_equals($_SESSION['csrf_token'], $token);
 }
+
+// Compatibility functions for Member 2 authentication
+
+function csrf_token(): string {
+    return generateCSRFToken();
+}
+
+function csrf_check(): bool {
+    return validateCSRFToken($_POST['csrf'] ?? null);
+}
+
+function e($value): string {
+    return escapeOutput($value);
+}
+

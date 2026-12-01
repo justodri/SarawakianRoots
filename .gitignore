@@ -5,3 +5,4 @@ Thumbs.db
 .vscode/
 .idea/
 config/config.phpincludes/config.php
+/includes/config.php
