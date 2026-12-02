@@ -2,7 +2,7 @@
 // auth/_bootstrap.php — loaded at the top of every M2 page.
 require_once __DIR__ . '/guard.php';                 // starts the session
 require_once __DIR__ . '/../includes/db.php';        // M1: $pdo
-require_once __DIR__ . '/_temp_security.php';        // swap for M8's includes/security.php later
+require_once __DIR__ . '/../includes/security.php';        // done swap for M8's includes/security.php
 require_once __DIR__ . '/validation.php';
 
 /** Bootstrap "is-invalid" class + error message for a field. */
