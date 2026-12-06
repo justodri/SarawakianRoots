@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/../../auth/guard.php';
+require_role('admin');
+
 // 1. FORCE ERRORS TO SHOW
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
