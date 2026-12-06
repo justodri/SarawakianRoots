@@ -14,7 +14,7 @@ if ($conn->connect_error) {
 
 // 3. GET THE NUMBERS
 // Total Sales
-$sql_sales = "SELECT COALESCE(SUM(total), 0) AS total_sales FROM orders WHERE order_status = 'Completed'";
+   $sql_sales = "SELECT COALESCE(SUM(total), 0) AS total_sales FROM orders WHERE order_status IN ('shipped', 'delivered')";
 $total_sales = $conn->query($sql_sales)->fetch_assoc()['total_sales'];
 
 // Total Buyers
