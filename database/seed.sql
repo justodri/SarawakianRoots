@@ -3,15 +3,15 @@ USE sarawakian_roots;
 SET NAMES utf8mb4;
 
 INSERT INTO users (user_id, full_name, user_email, password_hash, user_phone, user_address, address_postcode, address_city, address_state, user_role, user_status, account_created) VALUES
-(10001, 'SarawakianRoots', 'admin@sarawakianroots.my', '$2y$10$mFgET1e3Xqse6by461plveCLpJzFf25FEX6.xHqakgmLLG5PJte8q', '082998867', 'No. 18, SarawakianRoots HQ, Jalan Padungan', '93100', 'Kuching', 'Sarawak', 'admin', 'active', '2026-09-01 05:00:00'),
-(10002, 'Audrey Cool', 'audrey@gmail.com', '$2y$10$RELEzCurvqv34.5dWWgEVekrcB8asAOjPbpIE2kGJY0ySeSidrk0G', '0106630335', 'No. 08, Jalan Apple, Taman Appleland', '93400', 'Kuching', 'Sarawak', 'seller', 'active', '2026-10-31 15:30:57'),
-(10003, 'Jilly Brightall', 'jilly@gmail.com', '$2y$10$HUlPMzQZ281srpCZGKdwEuWxUz4xbWB8kTuK/RttUqvxIrdenv6oe', '0145504321', 'No. 10, Jalan Bawi, Taman SnowyFloof', '93350', 'Kuching', 'Sarawak', 'buyer', 'active', '2026-10-27 16:31:01'),
-(10004, 'Haziq Heyo', 'haziq@gmail.com', '$2y$10$qgZ5LIBZatuJfobM.jdGF.Pi8Qb7FDpE2glN8EOsbzxBD4zxmhRSi', '0198867123', 'No. 50, Jalan Meow, Taman Cuking', '93123', 'Samarahan', 'Sarawak', 'seller', 'active', '2026-09-15 10:10:59'),
-(10005, 'Danish Hi', 'danish@gmail.com', '$2y$10$WYisU9bdRh8rK2X.89AcVOvt/gXnxcyOqHFYkWF09mNYrzsutIoa2', '0174451920', 'No. 67, Jalan Bing, Taman Wow', '93300', 'Miri', 'Sarawak', 'buyer', 'active', '2026-11-11 00:30:45'),
-(10006, 'Aeman Hye', 'aeman@gmail.com', '$2y$10$yKG0x/qrt08lcpS/3hbdXOShgINCxBN1wg/YvCSoapqZnuMUjakI.', '0112233445', 'No. 101, Jalan Invincible, Taman Visible', '94500', 'Serian', 'Sarawak', 'seller', 'active', '2026-11-23 19:40:11'),
-(10007, 'Darryl Rrly', 'darryl@gmail.com', '$2y$10$gawiWLgMfy5ap/4Hw5DCMuQM9JSyT0BWzLB.cmRvXdyVt9ZVSmM62', '0189922114', 'No. 13, Jalan Burger King, Taman Lettuce', '93210', 'Kuching', 'Sarawak', 'buyer', 'active', '2026-12-01 20:21:12'),
-(10008, 'Izz Isit', 'izz@gmail.com', '$2y$10$2pcmqytZgW6tf15R3lhMVO2cBU/kU/c3nMIWIsk1DSglb46cf0w3O', '0123344556', 'No. 21, Jalan Freddy Fazbear, Taman Chica', '90000', 'Samarahan', 'Sarawak', 'seller', 'suspended', '2026-11-30 00:00:01'),
-(10009, 'Mal Were', 'mal@gmail.com', '$2y$10$f/YdArNH08wr78N0mKJW3eHCW1VHHBc.8g/zPCUcUfgizUlzdjvDK', '0157788990', 'No. 9, Jalan Low, Taman High', '94000', 'Kuching', 'Sarawak', 'buyer', 'suspended', '2026-12-01 00:00:05');
+(10001, 'SarawakianRoots', 'admin@sarawakianroots.my', '$2y$10$JU/xUzIGzs6W0dBXfRpFrewGLjHusDxxN1zCyTluumZ/tmhhHFF7a', '082998867', 'No. 18, SarawakianRoots HQ, Jalan Padungan', '93100', 'Kuching', 'Sarawak', 'admin', 'active', '2026-09-01 05:00:00'),
+(10002, 'Audrey Cool', 'audrey@gmail.com', '$2y$10$lj01I71hts43u2SUiK2z1.5RA0pBi1KFNK9amIaebTtaPQR732RiG', '0106630335', 'No. 08, Jalan Apple, Taman Appleland', '93400', 'Kuching', 'Sarawak', 'seller', 'active', '2026-10-31 15:30:57'),
+(10003, 'Jilly Brightall', 'jilly@gmail.com', '$2y$10$iuBnNcSTiGM1gP5oPkn/oeM/GBJkL/SOuJrIA5MhAeaVHmBGptz.q', '0145504321', 'No. 10, Jalan Bawi, Taman SnowyFloof', '93350', 'Kuching', 'Sarawak', 'buyer', 'active', '2026-10-27 16:31:01'),
+(10004, 'Haziq Heyo', 'haziq@gmail.com', '$2y$10$9kAgiddY/YroTZBk6RLF6.JxoJe/FgK8EPYbCNwWS29oQ7UNWly9C', '0198867123', 'No. 50, Jalan Meow, Taman Cuking', '93123', 'Samarahan', 'Sarawak', 'seller', 'active', '2026-09-15 10:10:59'),
+(10005, 'Danish Hi', 'danish@gmail.com', '$2y$10$PmNZcoet7AwGmSryb3GKX.plI6/S7QHH4J25HiuYYU302MNyYgCGK', '0174451920', 'No. 67, Jalan Bing, Taman Wow', '93300', 'Miri', 'Sarawak', 'buyer', 'active', '2026-11-11 00:30:45'),
+(10006, 'Aeman Hye', 'aeman@gmail.com', '$2y$10$kkNwImqmdc3c/AWqLdwrXuJceBwjtgiFtAdb41L.ulkU8VIz5ulH.', '0112233445', 'No. 101, Jalan Invincible, Taman Visible', '94500', 'Serian', 'Sarawak', 'seller', 'active', '2026-11-23 19:40:11'),
+(10007, 'Darryl Rrly', 'darryl@gmail.com', '$2y$10$Xsr15jX92MAeWtBst8pP2eWBncWaCPPgEAakIMLV6htrPqD2tXpVy', '0189922114', 'No. 13, Jalan Burger King, Taman Lettuce', '93210', 'Kuching', 'Sarawak', 'buyer', 'active', '2026-12-01 20:21:12'),
+(10008, 'Izz Isit', 'izz@gmail.com', '$2y$10$dg0Dorg9SWZYvoUYpHIZ.Oe9C385o7aXtah7SICnNoRR.hqAZVoXe', '0123344556', 'No. 21, Jalan Freddy Fazbear, Taman Chica', '90000', 'Samarahan', 'Sarawak', 'seller', 'suspended', '2026-11-30 00:00:01'),
+(10009, 'Mal Were', 'mal@gmail.com', '$2y$10$RPSeyzBYRukLA5tKDonLiuBjsdmnQuK1p3b/7EDjoW/2h7UfPLUze', '0157788990', 'No. 9, Jalan Low, Taman High', '94000', 'Kuching', 'Sarawak', 'buyer', 'suspended', '2026-12-01 00:00:05');
 
 INSERT INTO seller_profiles (seller_id, user_id, shop_name, description, verification_status, verification_fee, shop_verified) VALUES
 (3001, 10002, 'Borneo Atelier', 'Bornean artists shared workspace to create iconic crafts', 'approved', 50.00, 1),
