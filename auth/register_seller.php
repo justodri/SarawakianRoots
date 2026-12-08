@@ -1,11 +1,12 @@
 <?php
-// auth/register_seller.php — SELLER registration.
-// Creates a users row (user_role = 'seller') AND a seller_profiles row (verification_status = 'pending')
-// in ONE transaction, so we never end up with a seller account that has no shop.
+// auth/register_seller.php
+// Sign-up page for NEW sellers (for those people without an account yet).
+// Saves the account and the shop together, so a seller can't end up without a shop.
 require_once __DIR__ . '/_bootstrap.php';
 
 if ($u = current_user()) {
-    header('Location: ' . home_for($u));
+    // Logged-in buyers use Become a seller instead, so they don't make a second account.
+    header('Location: ' . ($u['user_role'] === 'buyer' ? 'become-seller.php' : home_for($u)));
     exit;
 }
 
@@ -38,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 $userId = (int)$pdo->lastInsertId();
 
-                // verification_status defaults to 'pending'; shop_verified to 0; verification_fee to DB default.
+                // New shops start as 'pending' until an admin approves them.
                 $st = $pdo->prepare(
                     "INSERT INTO seller_profiles (user_id, shop_name, description, verification_status)
                      VALUES (?, ?, ?, 'pending')"
@@ -67,9 +68,9 @@ $pageTitle = 'Register as Seller';
 $activeTab = 'seller';
 require __DIR__ . '/_layout_top.php';
 ?>
-<main class="auth-page container py-5" style="max-width: 640px">
+<main class="auth-page auth-wide container py-4 py-md-5">
   <div class="card shadow-sm">
-    <div class="card-body p-4 p-md-5">
+    <div class="card-body p-3 p-sm-4 p-lg-5">
       <img src="<?= e(auth_url('assets/logo.png')) ?>" alt="Sarawakian Roots" class="auth-logo">
       <h1 class="h3 mb-1 text-center text-brand">Open your shop</h1>
       <p class="text-center text-muted mb-4">Sell your Sarawak products to customers across Malaysia.</p>
@@ -87,38 +88,11 @@ require __DIR__ . '/_layout_top.php';
         <h2 class="h6 text-uppercase text-muted mb-3">1. Your account</h2>
         <?php $addressLabel = 'Pickup / business address'; require __DIR__ . '/_account_fields.php'; ?>
 
-        <h2 class="h6 text-uppercase text-muted mt-4 mb-3">2. Your shop</h2>
+        <h2 class="h6 text-uppercase text-muted mt-5 mb-3">2. Your shop</h2>
 
-        <?php [$c, $m] = field_err($errors, 'shop_name'); ?>
-        <div class="mb-3">
-          <label class="form-label" for="shop_name">Shop name</label>
-          <input class="form-control<?= $c ?>" id="shop_name" name="shop_name" required minlength="3" maxlength="100"
-                 placeholder="e.g. Kek Lapis Mak Nab" value="<?= e($old['shop_name'] ?? '') ?>"><?= $m ?>
-        </div>
+        <?php require __DIR__ . '/_shop_fields.php'; ?>
 
-        <?php [$c, $m] = field_err($errors, 'shop_description'); ?>
-        <div class="mb-3">
-          <label class="form-label" for="shop_description">Shop description</label>
-          <textarea class="form-control<?= $c ?>" id="shop_description" name="shop_description" rows="3" required
-                    minlength="20" maxlength="1000"
-                    placeholder="What do you sell? Where in Sarawak is it made?"><?= e($old['shop_description'] ?? '') ?></textarea><?= $m ?>
-        </div>
-
-        <div class="alert alert-light border small">
-          New shops are reviewed by our admin before you can list products. You can log in straight away
-          and check your application status.
-        </div>
-
-        <?php [$c, $m] = field_err($errors, 'agree_terms'); ?>
-        <div class="form-check mb-3">
-          <input class="form-check-input<?= $c ?>" type="checkbox" id="agree_terms" name="agree_terms" value="1"
-                 <?= !empty($old['agree_terms']) ? 'checked' : '' ?>>
-          <label class="form-check-label" for="agree_terms">
-            I confirm my products are genuine Sarawak products and I agree to the seller terms.
-          </label><?= $m ?>
-        </div>
-
-        <button class="btn btn-primary w-100">Submit seller application</button>
+        <button class="btn btn-primary btn-lg w-100">Submit seller application</button>
       </form>
 
       <p class="text-center mt-3 mb-0">Already have an account? <a href="login.php">Log in</a></p>
