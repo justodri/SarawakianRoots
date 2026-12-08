@@ -1,14 +1,16 @@
 <?php
-// auth/login.php — ONE login page for buyer, seller and admin.
-// The system reads user_role from the database and sends each user to the right place:
+// auth/login.php
+// One login page for everyone. After logging in, the user's role decides where they go:
 //   admin  -> admin/index.php
-//   seller -> seller/dashboard.php (approved) or auth/seller_status.php (pending / rejected)
-//   buyer  -> ?redirect page (e.g. back to cart) or index.php
+//   seller -> Seller Centre if approved, otherwise the status page
+//   buyer  -> back to the page they came from (e.g. cart), or the home page
 require_once __DIR__ . '/_bootstrap.php';
 
+// Lock the login for 5 minutes after 5 wrong passwords
 const MAX_ATTEMPTS = 5;
-const LOCK_SECONDS = 300; // 5 minutes
+const LOCK_SECONDS = 300;
 
+// Already logged in? Don't show the form, just send them to their page
 if ($u = current_user()) {
     header('Location: ' . home_for($u));
     exit;
@@ -16,6 +18,7 @@ if ($u = current_user()) {
 
 $errors   = [];
 $email    = '';
+// Page to go back to after login (only pages on our own site are allowed)
 $redirect = safe_redirect($_POST['redirect'] ?? $_GET['redirect'] ?? null);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -31,7 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($email === '' || $password === '') {
         $errors['form'] = 'Please enter your email and password.';
     } else {
-        // LEFT JOIN: buyers/admins have no seller_profiles row, sellers do.
+        // Find the user by email, and also get their shop info if they're a seller
+        // (buyers and admins don't have a shop, so those columns will be empty)
         $st = $pdo->prepare(
             'SELECT u.user_id, u.full_name, u.password_hash, u.user_role, u.user_status,
                     s.seller_id, s.shop_name, s.verification_status
@@ -43,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = $st->fetch(PDO::FETCH_ASSOC);
 
         if (!$user || $user['user_status'] === 'deleted' || !password_verify($password, $user['password_hash'])) {
-            // Same message whether the email or the password is wrong.
+            // Don't say which one was wrong, so nobody can guess which emails exist
             $_SESSION['login_fails'] = ($_SESSION['login_fails'] ?? 0) + 1;
             if ($_SESSION['login_fails'] >= MAX_ATTEMPTS) {
                 $_SESSION['login_lock_until'] = time() + LOCK_SECONDS;
@@ -55,15 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($user['user_status'] === 'suspended') {
             $errors['form'] = 'Your account is suspended. Please contact support.';
         } else {
-            // Success
+            // Login OK: clear the failed attempts
             unset($_SESSION['login_fails'], $_SESSION['login_lock_until']);
-            session_regenerate_id(true);   // prevent session fixation
+            // New session id after login, so an old stolen session id is useless
+            session_regenerate_id(true);
 
+            // If PHP's password hashing got stronger, re-save the password with the new method
             if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
                 $pdo->prepare('UPDATE users SET password_hash = ? WHERE user_id = ?')
                     ->execute([password_hash($password, PASSWORD_DEFAULT), $user['user_id']]);
             }
 
+            // Save who is logged in, so currentUser() can read it on other pages
             $_SESSION['user'] = [
                 'user_id'       => (int)$user['user_id'],
                 'full_name'     => $user['full_name'],
@@ -73,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seller_status' => $user['verification_status'],
             ];
 
+            // Buyers go back to where they were (e.g. cart), everyone else goes to their own page
             $dest = ($user['user_role'] === 'buyer' && $redirect) ? $redirect : home_for($_SESSION['user']);
             header('Location: ' . $dest);
             exit;
@@ -80,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Green messages shown after registering
 $notices = [
     'buyer'  => 'Account created! Please log in.',
     'seller' => 'Seller account created! Log in to check your shop application status.',
@@ -87,9 +96,9 @@ $notices = [
 $pageTitle = 'Log in';
 require __DIR__ . '/_layout_top.php';
 ?>
-<main class="auth-page container py-5" style="max-width: 460px">
+<main class="auth-page auth-narrow container py-4 py-md-5">
   <div class="card shadow-sm">
-    <div class="card-body p-4 p-md-5">
+    <div class="card-body p-3 p-sm-4 p-lg-5">
       <img src="<?= e(auth_url('assets/logo.png')) ?>" alt="Sarawakian Roots" class="auth-logo">
       <h1 class="h3 mb-1 text-center text-brand">Welcome back</h1>
       <p class="text-center text-muted mb-4">Log in as a buyer, seller or admin.</p>
@@ -119,14 +128,14 @@ require __DIR__ . '/_layout_top.php';
           <input class="form-control" type="password" id="password" name="password" required
                  autocomplete="current-password">
         </div>
-        <button class="btn btn-primary w-100">Log in</button>
+        <button class="btn btn-primary btn-lg w-100">Log in</button>
       </form>
 
       <hr class="my-4">
       <p class="text-center mb-2 text-muted">New to Sarawakian Roots?</p>
-      <div class="d-flex gap-2">
-        <a class="btn btn-outline-primary w-50" href="register.php">Register as buyer</a>
-        <a class="btn btn-outline-primary w-50" href="register_seller.php">Register as seller</a>
+      <div class="d-grid gap-2 d-sm-flex">
+        <a class="btn btn-outline-primary flex-sm-fill" href="register.php">Register as buyer</a>
+        <a class="btn btn-outline-primary flex-sm-fill" href="register_seller.php">Register as seller</a>
       </div>
     </div>
   </div>

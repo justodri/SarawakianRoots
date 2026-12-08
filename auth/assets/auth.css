@@ -42,3 +42,44 @@ body { background: var(--sr-cream); }
 .auth-page .form-check-input:checked { background-color: var(--sr-green); border-color: var(--sr-green); }
 .auth-page .form-label { font-weight: 600; }
 .auth-page .alert-success { background: #dfeadf; border-color: #c7dcc8; color: var(--sr-green); }
+
+
+/* ---------- Responsive sizes ----------
+   Phone  (<576px):  full width, 1 column, smaller logo & padding
+   Tablet (576–991): card up to 640px (register) / 480px (login)
+   PC     (992px+):  register card 860px with 2-column fields */
+.auth-page { margin-inline: auto; }
+.auth-narrow { max-width: 480px; }
+.auth-medium { max-width: 600px; }
+.auth-wide   { max-width: 640px; }
+@media (min-width: 992px) {
+  .auth-wide { max-width: 860px; }
+}
+
+.auth-logo { display: block; height: 56px; width: auto; margin: 0 auto 10px; }
+@media (min-width: 576px) { .auth-logo { height: 72px; } }
+
+.auth-page h1 { font-size: 1.5rem; }
+@media (min-width: 576px) { .auth-page h1 { font-size: 1.85rem; } }
+
+/* Phone: let the card touch the screen edges a little less */
+@media (max-width: 575.98px) {
+  .auth-page.container { padding-left: 12px; padding-right: 12px; }
+  .auth-page .nav-pills .nav-link { padding: .5rem .25rem; font-size: .95rem; }
+  .auth-page .btn-lg { font-size: 1.05rem; }
+}
+
+/* Become-a-seller: 3-step strip + account summary */
+.seller-steps { grid-template-columns: 1fr; }
+@media (min-width: 768px) { .seller-steps { grid-template-columns: repeat(3, 1fr); } }
+.seller-steps li { display: flex; align-items: center; gap: .6rem; background: #f6f2e8;
+  border: 1px solid var(--sr-border); border-radius: 10px; padding: .6rem .8rem; font-weight: 600; color: var(--sr-green); }
+.seller-steps span { flex: 0 0 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sr-green); color: #fff; font-size: .9rem; }
+.auth-page .account-summary { background: #fcfbf7; }
+
+/* My profile */
+.auth-profile { max-width: 1080px; }
+.auth-profile h1 { font-size: 1.75rem; }
+.role-badge { background: var(--sr-gold); color: #3d300c; font-weight: 600; margin-right: .35rem; }
+.become-card { background: #f6f2e8; }

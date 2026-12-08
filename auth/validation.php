@@ -39,8 +39,13 @@ function validate_profile_fields(array $in): array
     if (!preg_match("/^[\p{L} .'@\/-]{2,100}$/u", $d['name'])) {
         $e['name'] = "Name must be 2–100 letters (spaces . ' - @ / allowed).";
     }
-    if (!preg_match('/^01\d{8,9}$/', $d['phone'])) {
-        $e['phone'] = 'Enter a Malaysian mobile number, e.g. 012-3456789.';
+    // Malaysian phone number: mobile or office/landline
+    //   mobile 01x       -> 10 or 11 digits, e.g. 012-345 6789
+    //   KL/Selangor 03   -> 10 digits,       e.g. 03-1234 5678
+    //   other states 04-07, 09 -> 9 digits,  e.g. 04-123 4567
+    //   Sarawak/Sabah 082-089  -> 9 digits,  e.g. 082-123456
+    if (!preg_match('/^(01\d{8,9}|03\d{8}|0[4-79]\d{7}|08[2-9]\d{6})$/', $d['phone'])) {
+        $e['phone'] = 'Please enter a valid Malaysian phone number, including the area code for landlines.';
     }
     $len = mb_strlen($d['address']);
     if ($len < 10 || $len > 255) {
@@ -104,7 +109,7 @@ function validate_registration(array $in, ?PDO $pdo): array
  * Seller shop fields (register_seller.php). Matches seller_profiles(shop_name VARCHAR(100), description TEXT).
  * Returns [cleanData, errors].
  */
-function validate_seller_fields(array $in, ?PDO $pdo): array
+function validate_seller_fields(array $in, ?PDO $pdo, ?int $exceptUserId = null): array
 {
     $d = [
         'shop_name'        => trim(preg_replace('/\s+/', ' ', $in['shop_name'] ?? '')),
@@ -115,8 +120,9 @@ function validate_seller_fields(array $in, ?PDO $pdo): array
     if (!preg_match("/^[\p{L}\p{N} .,'&()-]{3,100}$/u", $d['shop_name'])) {
         $e['shop_name'] = "Shop name must be 3–100 characters (letters, numbers, spaces . , ' & ( ) -).";
     } elseif ($pdo) {
-        $st = $pdo->prepare('SELECT 1 FROM seller_profiles WHERE LOWER(shop_name) = LOWER(?)');
-        $st->execute([$d['shop_name']]);
+        // $exceptUserId: when a rejected seller re-applies, their own old shop name is allowed.
+        $st = $pdo->prepare('SELECT 1 FROM seller_profiles WHERE LOWER(shop_name) = LOWER(?) AND user_id <> ?');
+        $st->execute([$d['shop_name'], $exceptUserId ?? 0]);
         if ($st->fetchColumn()) {
             $e['shop_name'] = 'This shop name is already taken.';
         }
