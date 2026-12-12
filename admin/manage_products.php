@@ -3,10 +3,15 @@
 require_once __DIR__ . '/../auth/guard.php';
 require_role('admin');
 
-// 2. CONNECT TO DATABASE
-$conn = mysqli_init();
-$conn->options(MYSQLI_OPT_CONNECT_TIMEOUT, 3);
-$conn->real_connect("127.0.0.1", "root", "", "sarawakian_roots", 3307);
+// 2. CONNECT TO DATABASE (Using team's shared settings)
+$config = require __DIR__ . '/../includes/config.php';
+$conn = new mysqli(
+    $config['db_host'] ?? '127.0.0.1',
+    $config['db_user'] ?? 'root',
+    $config['db_pass'] ?? '',
+    $config['db_name'] ?? 'sarawakian_roots',
+    $config['db_port'] ?? 3306
+);
 
 if ($conn->connect_error) {
     die("Database Connection Failed: " . $conn->connect_error);
