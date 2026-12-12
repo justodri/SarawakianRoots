@@ -215,6 +215,7 @@ CREATE TABLE `products` (
   `product_stock` int(10) UNSIGNED NOT NULL DEFAULT 0,
   `image` varchar(255) DEFAULT NULL,
   `product_available` tinyint(1) NOT NULL DEFAULT 1,
+  `product_status` enum('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
   `posted_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -401,7 +402,8 @@ ALTER TABLE `payments`
 ALTER TABLE `products`
   ADD PRIMARY KEY (`product_id`),
   ADD UNIQUE KEY `uq_product_seller_name` (`seller_id`,`product_name`),
-  ADD KEY `idx_products_category` (`category_id`);
+  ADD KEY `idx_products_category` (`category_id`),
+  ADD KEY `idx_products_status` (`product_status`);
 
 --
 -- Indexes for table `reviews`
