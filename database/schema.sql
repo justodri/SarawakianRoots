@@ -136,7 +136,7 @@ CREATE TABLE `orders` (
   `order_id` int(10) UNSIGNED NOT NULL,
   `user_id` int(10) UNSIGNED NOT NULL,
   `voucher_id` int(10) UNSIGNED DEFAULT NULL,
-  `order_status` enum('pending','paid','processing','shipped','delivered','cancelled','refunded') NOT NULL DEFAULT 'pending',
+  `order_status` enum('pending_payment','confirmed','processing','completed','cancelled','failed') NOT NULL DEFAULT 'pending_payment',
   `subtotal` decimal(10,2) NOT NULL,
   `delivery_fee` decimal(8,2) NOT NULL DEFAULT 0.00,
   `service_fee` decimal(8,2) NOT NULL DEFAULT 0.00,
@@ -165,7 +165,10 @@ CREATE TABLE `order_items` (
   `quantity` int(10) UNSIGNED NOT NULL CHECK (`quantity` > 0),
   `unit_price` decimal(10,2) NOT NULL,
   `commission_rate` decimal(5,2) NOT NULL,
-  `commission_amount` decimal(10,2) NOT NULL
+  `commission_amount` decimal(10,2) NOT NULL,
+  `seller_earning` decimal(10,2) NOT NULL DEFAULT 0.00, 
+  CONSTRAINT `chk_oi_money` CHECK (`unit_price` > 0 and `commission_rate` between 0 and 30 
+  and `commission_amount` >= 0 and `seller_earning` >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -215,6 +218,7 @@ CREATE TABLE `products` (
   `product_stock` int(10) UNSIGNED NOT NULL DEFAULT 0,
   `image` varchar(255) DEFAULT NULL,
   `product_available` tinyint(1) NOT NULL DEFAULT 1,
+  `product_status` enum('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
   `posted_at` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -264,6 +268,19 @@ CREATE TABLE `seller_profiles` (
   `verification_status` enum('pending','approved','rejected') NOT NULL DEFAULT 'pending',
   `verification_fee` decimal(8,2) NOT NULL DEFAULT 0.00,
   `shop_verified` tinyint(1) NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `settings`
+--
+
+CREATE TABLE `settings` (
+  `setting_key` varchar(50) NOT NULL,
+  `setting_value` varchar(255) NOT NULL,
+  `updated_by` int(10) UNSIGNED DEFAULT NULL,
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -368,7 +385,8 @@ ALTER TABLE `loyalty_transactions`
 ALTER TABLE `orders`
   ADD PRIMARY KEY (`order_id`),
   ADD KEY `idx_orders_user` (`user_id`),
-  ADD KEY `fk_orders_voucher` (`voucher_id`);
+  ADD KEY `fk_orders_voucher` (`voucher_id`),
+  ADD KEY `idx_orders_status` (`order_status`);
 
 --
 -- Indexes for table `order_items`
@@ -401,7 +419,8 @@ ALTER TABLE `payments`
 ALTER TABLE `products`
   ADD PRIMARY KEY (`product_id`),
   ADD UNIQUE KEY `uq_product_seller_name` (`seller_id`,`product_name`),
-  ADD KEY `idx_products_category` (`category_id`);
+  ADD KEY `idx_products_category` (`category_id`),
+  ADD KEY `idx_products_status` (`product_status`);
 
 --
 -- Indexes for table `reviews`
@@ -425,6 +444,12 @@ ALTER TABLE `seller_payouts`
 ALTER TABLE `seller_profiles`
   ADD PRIMARY KEY (`seller_id`),
   ADD UNIQUE KEY `uq_seller_user` (`user_id`);
+
+--
+-- Indexes for table `settings`
+--
+ALTER TABLE `settings`
+  ADD PRIMARY KEY (`setting_key`);
 
 --
 -- Indexes for table `users`
@@ -644,6 +669,13 @@ ALTER TABLE `seller_payouts`
 --
 ALTER TABLE `seller_profiles`
   ADD CONSTRAINT `fk_seller_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE;
+COMMIT;
+
+--
+-- Constraints for table `settings`
+--
+ALTER TABLE `settings`
+  ADD CONSTRAINT `fk_settings_user` FOREIGN KEY (`updated_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
