@@ -8,9 +8,9 @@
 //   require_approved_seller();       // seller pages (add products etc.)
 //   $u = current_user();             // ['user_id','full_name','user_role','seller_id','seller_status']
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/../includes/session.php';
+
+startSecureSession();
 
 /** URL path of the /auth folder, e.g. "/sarawakian-roots/auth". Works on XAMPP and InfinityFree. */
 function auth_base(): string
@@ -57,10 +57,33 @@ function home_for(array $user): string
 
 function require_login(): void
 {
+   global $pdo;
+
     if (!current_user()) {
-        header('Location: ' . auth_url('login.php') . '?redirect=' . urlencode($_SERVER['REQUEST_URI'] ?? ''));
+        header('Location: ' . auth_url('login.php')
+            . '?redirect=' . urlencode($_SERVER['REQUEST_URI'] ?? ''));
         exit;
     }
+
+    require_once __DIR__ . '/../includes/db.php';
+
+    $stmt = $pdo->prepare(
+        'SELECT user_role, user_status FROM users WHERE user_id = ?'
+    );
+
+    $stmt->execute([current_user()['user_id']]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$user || $user['user_status'] !== 'active') {
+        $_SESSION = [];
+        session_destroy();
+
+        header('Location: ' . auth_url('login.php'));
+        exit;
+    }
+
+    $_SESSION['user']['user_role'] = $user['user_role'];
+ 
 }
 
 /** Allow only the given roles, e.g. require_role('admin') or require_role('buyer', 'seller'). */
@@ -76,18 +99,32 @@ function require_role(string ...$roles): void
 /** Seller pages: must be a seller AND approved by admin. Re-checks the DB so approval takes effect immediately. */
 function require_approved_seller(): void
 {
-    global $pdo;
+   global $pdo;
+
     require_role('seller');
-    if ($pdo instanceof PDO) {
-        $st = $pdo->prepare('SELECT seller_id, verification_status FROM seller_profiles WHERE user_id = ?');
-        $st->execute([current_user()['user_id']]);
-        if ($row = $st->fetch(PDO::FETCH_ASSOC)) {
-            $_SESSION['user']['seller_id'] = (int)$row['seller_id'];
-            $_SESSION['user']['seller_status'] = $row['verification_status'];
-        }
-    }
-    if ((current_user()['seller_status'] ?? '') !== 'approved') {
+
+    require_once __DIR__ . '/../includes/db.php';
+
+    $stmt = $pdo->prepare(
+        'SELECT seller_id, verification_status
+         FROM seller_profiles
+         WHERE user_id = ?'
+    );
+
+    $stmt->execute([current_user()['user_id']]);
+    $seller = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$seller || $seller['verification_status'] !== 'approved') {
+        $_SESSION['user']['seller_id'] =
+            $seller ? (int)$seller['seller_id'] : null;
+
+        $_SESSION['user']['seller_status'] =
+            $seller['verification_status'] ?? 'pending';
+
         header('Location: ' . auth_url('seller_status.php'));
         exit;
     }
+
+    $_SESSION['user']['seller_id'] = (int)$seller['seller_id'];
+    $_SESSION['user']['seller_status'] = $seller['verification_status'];
 }
