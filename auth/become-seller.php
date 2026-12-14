@@ -33,13 +33,18 @@ $st->execute([$u['user_id']]);
 $acc = $st->fetch(PDO::FETCH_ASSOC);
 
 $errors = [];
-$old = $shop ? ['shop_name' => $shop['shop_name'], 'shop_description' => $shop['description']] : [];
+// Re-apply: show their old shop details. Town = their account city (they can change it here).
+$old = ['shop_town' => $acc['address_city'] ?? ''];
+if ($shop) {
+    $old += ['shop_name' => $shop['shop_name'], 'shop_description' => $shop['description']];
+}
+$askTown = true;   // show the Town field in _shop_fields.php
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!csrf_check()) {
         $errors['form'] = 'Your session expired. Please try again.';
     } else {
-        [$data, $errors] = validate_seller_fields($_POST, $pdo, (int)$u['user_id']);
+        [$data, $errors] = validate_seller_fields($_POST, $pdo, (int)$u['user_id'], true);
         $old = $data + ['agree_terms' => !empty($_POST['agree_terms'])];
 
         if (!$errors) {
@@ -61,6 +66,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $pdo->prepare("UPDATE users SET user_role = 'seller' WHERE user_id = ? AND user_role = 'buyer'")
                     ->execute([$u['user_id']]);
+                // The shop's town is kept as the account's city (no extra database column needed)
+                $pdo->prepare('UPDATE users SET address_city = ? WHERE user_id = ?')
+                    ->execute([$data['shop_town'], $u['user_id']]);
 
                 $pdo->commit();
 

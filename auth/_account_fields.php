@@ -8,7 +8,7 @@
   <?php [$c, $m] = field_err($errors, 'name'); ?>
   <div class="col-12">
     <label class="form-label" for="name">Full name</label>
-    <input class="form-control<?= $c ?>" id="name" name="name" required minlength="2" maxlength="100"
+    <input class="form-control<?= $c ?>" id="name" name="name" required minlength="3" maxlength="100"
            autocomplete="name" placeholder="e.g. Ahmad bin Ali" value="<?= e($old['name'] ?? '') ?>"><?= $m ?>
   </div>
 
@@ -24,14 +24,14 @@
     <label class="form-label" for="phone">Phone</label>
     <input class="form-control<?= $c ?>" type="tel" id="phone" name="phone" required autocomplete="tel"
            inputmode="tel" placeholder="e.g. 012-345 6789" value="<?= e($old['phone'] ?? '') ?>"><?= $m ?>
-    <?php if (!$c): ?><div class="form-text">Mobile or landline. Include the area code for landlines.</div><?php endif; ?>
+    <?php if (!$c): ?><div class="form-text">Malaysian mobile number.</div><?php endif; ?>
   </div>
 
   <?php [$c, $m] = field_err($errors, 'address'); ?>
   <div class="col-12">
     <label class="form-label" for="address"><?= e($addressLabel ?? 'Address') ?></label>
     <textarea class="form-control<?= $c ?>" id="address" name="address" rows="2" required autocomplete="street-address"
-              minlength="10" maxlength="255" placeholder="No., street, taman"><?= e($old['address'] ?? '') ?></textarea><?= $m ?>
+              minlength="10" maxlength="200" placeholder="No., street, taman"><?= e($old['address'] ?? '') ?></textarea><?= $m ?>
   </div>
 
   <?php [$c, $m] = field_err($errors, 'postcode'); ?>
@@ -44,7 +44,7 @@
 
   <?php [$c, $m] = field_err($errors, 'city'); ?>
   <div class="col-7 col-md-4">
-    <label class="form-label" for="city">City</label>
+    <label class="form-label" for="city"><?= e($cityLabel ?? 'City') ?></label>
     <input class="form-control<?= $c ?>" id="city" name="city" required minlength="2" maxlength="60"
            autocomplete="address-level2" placeholder="Kuching" value="<?= e($old['city'] ?? '') ?>"><?= $m ?>
   </div>
@@ -64,7 +64,7 @@
   <div class="col-12 col-md-6">
     <label class="form-label" for="password">Password</label>
     <input class="form-control<?= $c ?>" type="password" id="password" name="password" required
-           minlength="8" maxlength="72" autocomplete="new-password"><?= $m ?>
+           minlength="10" maxlength="64" autocomplete="new-password"><?= $m ?>
   </div>
 
   <?php [$c, $m] = field_err($errors, 'confirm_password'); ?>
@@ -77,7 +77,7 @@
   <?php if (!isset($errors['password'])): ?>
     <!-- Password hint, hidden when there's a password error so it isn't said twice -->
     <div class="col-12 mt-1">
-      <div class="form-text mt-0">Password: at least 8 characters with uppercase, lowercase, a number and a symbol.</div>
+      <div class="form-text mt-0">Password: 10–64 characters with an uppercase letter, a lowercase letter, a number and a symbol.</div>
     </div>
   <?php endif; ?>
 </div>

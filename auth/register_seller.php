@@ -86,7 +86,7 @@ require __DIR__ . '/_layout_top.php';
         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
 
         <h2 class="h6 text-uppercase text-muted mb-3">1. Your account</h2>
-        <?php $addressLabel = 'Pickup / business address'; require __DIR__ . '/_account_fields.php'; ?>
+        <?php $addressLabel = 'Pickup / business address'; $cityLabel = 'Town'; require __DIR__ . '/_account_fields.php'; ?>
 
         <h2 class="h6 text-uppercase text-muted mt-5 mb-3">2. Your shop</h2>
 

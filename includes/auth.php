@@ -20,6 +20,11 @@
 //   not logged in      -> goes to the login page, then back here after logging in
 //   wrong role         -> 403 error page
 //   seller not approved yet -> goes to auth/seller_status.php
+//   account suspended by admin -> logged out and sent to the login page
+//
+// Sessions: this file starts the session with secure cookie settings
+// (HttpOnly, SameSite=Lax, Secure on HTTPS, strict mode) and logs people out
+// after 30 minutes of doing nothing. Include it BEFORE anything else that starts a session.
 
 // Notes for each member:
 //   M3 (header)   - use isLoggedIn() to show "Hi, name" + Log out instead of "Sign in".
@@ -34,8 +39,59 @@
 //                   When approving a seller, update BOTH verification_status = 'approved'
 //                   AND shop_verified = 1 in seller_profiles.
 
-if (session_status() === PHP_SESSION_NONE) {
+const SESSION_IDLE_LIMIT = 1800;   // 30 minutes without any click = logged out
+
+/** Start the session with secure cookie settings (only once per request). */
+function startSecureSession(): void
+{
+    if (session_status() !== PHP_SESSION_NONE) {
+        return;
+    }
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || (int)($_SERVER['SERVER_PORT'] ?? 0) === 443;
+
+    ini_set('session.use_strict_mode', '1');   // ignore session ids the server didn't create
+    ini_set('session.use_only_cookies', '1');  // never put the session id in the URL
+    ini_set('session.use_trans_sid', '0');
+    session_set_cookie_params([
+        'lifetime' => 0,          // cookie is deleted when the browser closes
+        'path'     => '/',
+        'secure'   => $https,     // only sent over HTTPS on the live site
+        'httponly' => true,       // JavaScript can't read it (stops cookie theft through XSS)
+        'samesite' => 'Lax',      // not sent with forms posted from other websites
+    ]);
     session_start();
+
+    // Log out after 30 minutes of doing nothing
+    if (isset($_SESSION['user'], $_SESSION['last_seen']) && time() - $_SESSION['last_seen'] > SESSION_IDLE_LIMIT) {
+        unset($_SESSION['user']);
+        session_regenerate_id(true);
+        $_SESSION['timed_out'] = true;
+    }
+    $_SESSION['last_seen'] = time();
+}
+
+startSecureSession();
+
+/**
+ * The database connection, if the page loaded includes/db.php.
+ * Works with M1's db.php (db() function) and with older code that sets $pdo.
+ */
+function authPdo(): ?PDO
+{
+    if (function_exists('db')) {
+        return db();
+    }
+    $pdo = $GLOBALS['pdo'] ?? null;
+    return $pdo instanceof PDO ? $pdo : null;
+}
+
+/** Remove the logged-in user from the session (used by logout and when an account is suspended). */
+function logoutUser(): void
+{
+    unset($_SESSION['user']);
+    session_regenerate_id(true);
 }
 
 /** URL path of the project root, e.g. "/SarawakianRoots" on XAMPP or "" on InfinityFree. */
@@ -103,12 +159,27 @@ function denyAccess(): void
     exit('403 – You do not have permission to view this page.');
 }
 
-/** Any logged-in user. */
+/**
+ * Any logged-in user. Also re-checks the database, so if an admin suspends the account
+ * (or the user's role changes) it takes effect on their next click.
+ */
 function requireLogin(): void
 {
     if (!currentUser()) {
         header('Location: ' . auth_url('login.php') . '?redirect=' . urlencode($_SERVER['REQUEST_URI'] ?? ''));
         exit;
+    }
+    $pdo = authPdo();
+    if ($pdo) {
+        $st = $pdo->prepare('SELECT user_status, user_role FROM users WHERE user_id = ?');
+        $st->execute([currentUser()['user_id']]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$row || $row['user_status'] !== 'active') {
+            logoutUser();
+            header('Location: ' . auth_url('login.php') . '?suspended=1');
+            exit;
+        }
+        $_SESSION['user']['user_role'] = $row['user_role'];
     }
 }
 
@@ -127,12 +198,12 @@ function requireAdmin(): void
  */
 function requireSeller(): void
 {
-    global $pdo;
     requireLogin();
     if (!isSeller()) {
         denyAccess();
     }
-    if ($pdo instanceof PDO) {
+    $pdo = authPdo();
+    if ($pdo) {
         $st = $pdo->prepare('SELECT seller_id, shop_name, verification_status FROM seller_profiles WHERE user_id = ?');
         $st->execute([currentUser()['user_id']]);
         if ($row = $st->fetch(PDO::FETCH_ASSOC)) {
