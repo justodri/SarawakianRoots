@@ -13,6 +13,7 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
 
 require_once __DIR__ . '/../includes/auth.php';      // requireLogin(), currentUser() (M2)
 require_once __DIR__ . '/../includes/db.php';        // $pdo (M1)
+$pdo = db();
 require_once __DIR__ . '/../includes/security.php';  // e(), csrf_token(), csrf_check() (M8)
 require_once __DIR__ . '/../includes/orders.php';    // changeOrderStatus(), getSetting() (M5)
 require_once __DIR__ . '/../auth/validation.php';    // MY_STATES list (M2)
