@@ -83,12 +83,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seller_status' => $user['verification_status'],
             ];
 
-            // Move anything they put in the cart as a guest into their account cart (M3)
-            require_once __DIR__ . '/../includes/guest_cart.php';
-            if (($moved = mergeGuestCartIntoUser((int)$user['user_id'])) > 0) {
-                $_SESSION['cart_merged'] = $moved;
-            }
-
             // Back to the page they came from (any role), otherwise their own home page
             $dest = $redirect ?: home_for($_SESSION['user']);
             header('Location: ' . $dest);
@@ -105,6 +99,8 @@ $notices = [
 $pageTitle = 'Log in';
 require __DIR__ . '/_layout_top.php';
 ?>
+<!-- Background picture behind the login card (changes for phone, tablet and PC, see auth.css) -->
+<div class="login-bg">
 <main class="auth-page auth-narrow container py-4 py-md-5">
   <div class="card shadow-sm">
     <div class="card-body p-3 p-sm-4 p-lg-5">
@@ -134,12 +130,12 @@ require __DIR__ . '/_layout_top.php';
         <?php endif; ?>
         <div class="mb-3">
           <label class="form-label" for="email">Email</label>
-          <input class="form-control" type="email" id="email" name="email" required autocomplete="email"
+          <input class="form-control input-icon icon-mail" type="email" id="email" name="email" required autocomplete="email"
                  value="<?= e($email) ?>" autofocus>
         </div>
         <div class="mb-4">
           <label class="form-label" for="password">Password</label>
-          <input class="form-control" type="password" id="password" name="password" required
+          <input class="form-control input-icon icon-lock" type="password" id="password" name="password" required
                  autocomplete="current-password">
         </div>
         <button class="btn btn-primary btn-lg w-100">Log in</button>
@@ -154,4 +150,5 @@ require __DIR__ . '/_layout_top.php';
     </div>
   </div>
 </main>
+</div>
 <?php require __DIR__ . '/_layout_bottom.php'; ?>

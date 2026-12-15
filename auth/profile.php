@@ -89,6 +89,8 @@ $roleLabel = ['buyer' => 'Buyer', 'seller' => 'Seller', 'admin' => 'Admin'][$acc
 $pageTitle = 'My profile';
 require __DIR__ . '/_layout_top.php';
 ?>
+<!-- Picture background behind the card (see auth.css) -->
+<div class="auth-bg">
 <main class="auth-page auth-profile container py-4 py-md-5">
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
     <div>
@@ -250,4 +252,5 @@ require __DIR__ . '/_layout_top.php';
     </div>
   </div>
 </main>
+</div>
 <?php require __DIR__ . '/_layout_bottom.php'; ?>
