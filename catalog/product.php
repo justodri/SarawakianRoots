@@ -38,7 +38,7 @@ require __DIR__ . '/../includes/header.php';
                     <div>Sold by <a class="fw-bold" href="<?= e(app_url('shops/shop.php?id=' . (int)$product['seller_id'])) ?>"><?= e($product['shop_name']) ?></a></div>
                 </div>
                 <p class="small fw-semibold <?= $stock > 0 ? 'text-success' : 'text-secondary' ?>"><?= $stock > 0 ? $stock . ' in stock' : 'Out of stock' ?></p>
-                <?php if ($stock > 0 && !$ownProduct && isLoggedIn()): ?>
+                <?php if ($stock > 0 && !$ownProduct): ?>
                     <form action="<?= e(app_url('cart/cart-action.php')) ?>" method="post" class="d-flex flex-wrap gap-2 mt-3">
                         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="add">
@@ -47,8 +47,6 @@ require __DIR__ . '/../includes/header.php';
                         <input id="quantity" class="form-control quantity-input" type="number" name="quantity" value="1" min="1" max="<?= $stock ?>" required>
                         <button class="btn btn-dark flex-grow-1" type="submit">Add to cart</button>
                     </form>
-                <?php elseif ($stock > 0 && !$ownProduct): ?>
-                    <a class="btn btn-dark" href="<?= e(auth_url('login.php') . '?redirect=' . rawurlencode(app_url('catalog/product.php?id=' . $id))) ?>">Sign in to add to cart</a>
                 <?php elseif ($ownProduct): ?>
                     <p class="text-secondary">This product belongs to your shop.</p>
                 <?php endif; ?>
@@ -57,4 +55,3 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 </main>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
-
