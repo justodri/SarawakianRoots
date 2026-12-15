@@ -9,6 +9,23 @@
          placeholder="e.g. Kek Lapis Mak Nab" value="<?= e($old['shop_name'] ?? '') ?>"><?= $m ?>
 </div>
 
+<?php if (!empty($askTown)): /* become-seller only; register_seller asks for Town in the account part */ ?>
+<?php [$c, $m] = field_err($errors, 'shop_town'); ?>
+<div class="mb-3">
+  <label class="form-label" for="shop_town">Town</label>
+  <input class="form-control<?= $c ?>" id="shop_town" name="shop_town" required minlength="2" maxlength="60"
+         list="sarawak_towns" autocomplete="off" placeholder="e.g. Kuching"
+         value="<?= e($old['shop_town'] ?? '') ?>"><?= $m ?>
+  <?php if (!$c): ?><div class="form-text">The town your shop is based in.</div><?php endif; ?>
+  <datalist id="sarawak_towns">
+    <?php foreach (['Kuching', 'Kota Samarahan', 'Serian', 'Bau', 'Lundu', 'Sri Aman', 'Betong', 'Sarikei',
+                    'Sibu', 'Mukah', 'Kapit', 'Bintulu', 'Miri', 'Marudi', 'Limbang', 'Lawas'] as $town): ?>
+      <option value="<?= e($town) ?>">
+    <?php endforeach; ?>
+  </datalist>
+</div>
+<?php endif; ?>
+
 <?php [$c, $m] = field_err($errors, 'shop_description'); ?>
 <div class="mb-3">
   <label class="form-label" for="shop_description">Shop description</label>

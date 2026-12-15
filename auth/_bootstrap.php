@@ -3,7 +3,8 @@
 // Loaded at the top of every M2 page (login, register, profile...).
 // It brings in everything those pages need.
 require_once __DIR__ . '/../includes/auth.php';      // login checks + starts the session (M2)
-require_once __DIR__ . '/../includes/db.php';        // database connection, gives us $pdo (M1)
+require_once __DIR__ . '/../includes/db.php';        // database connection (M1)
+$pdo = authPdo();                                     // M1's db.php gives it through db()
 require_once __DIR__ . '/../includes/security.php';  // e(), csrf_token(), csrf_check() (M8)
 require_once __DIR__ . '/validation.php';            // The form rules
 

@@ -127,7 +127,7 @@ require __DIR__ . '/_layout_top.php';
               <?php [$c, $m] = field_err($errors, 'name'); ?>
               <div class="col-12">
                 <label class="form-label" for="name">Full name</label>
-                <input class="form-control<?= $c ?>" id="name" name="name" required maxlength="100"
+                <input class="form-control<?= $c ?>" id="name" name="name" required minlength="3" maxlength="100"
                        autocomplete="name" value="<?= e($old['name'] ?? '') ?>"><?= $m ?>
               </div>
               <div class="col-12 col-md-6">
@@ -138,14 +138,14 @@ require __DIR__ . '/_layout_top.php';
               <?php [$c, $m] = field_err($errors, 'phone'); ?>
               <div class="col-12 col-md-6">
                 <label class="form-label" for="phone">Phone</label>
-                <   <input class="form-control<?= $c ?>" type="tel" id="phone" name="phone" required autocomplete="tel"
+                <input class="form-control<?= $c ?>" type="tel" id="phone" name="phone" required autocomplete="tel"
                        inputmode="tel" placeholder="e.g. 012-345 6789" value="<?= e($old['phone'] ?? '') ?>"><?= $m ?>
-                <?php if (!$c): ?><div class="form-text">Mobile or landline. Include the area code for landlines.</div><?php endif; ?>
+                <?php if (!$c): ?><div class="form-text">Malaysian mobile number.</div><?php endif; ?>
               </div>
               <?php [$c, $m] = field_err($errors, 'address'); ?>
               <div class="col-12">
                 <label class="form-label" for="address"><?= $acc['user_role'] === 'seller' ? 'Pickup / delivery address' : 'Delivery address' ?></label>
-                <textarea class="form-control<?= $c ?>" id="address" name="address" rows="2" required maxlength="255"
+                <textarea class="form-control<?= $c ?>" id="address" name="address" rows="2" required minlength="10" maxlength="200"
                           autocomplete="street-address"><?= e($old['address'] ?? '') ?></textarea><?= $m ?>
               </div>
               <?php [$c, $m] = field_err($errors, 'postcode'); ?>
@@ -199,9 +199,9 @@ require __DIR__ . '/_layout_top.php';
             <div class="mb-3">
               <label class="form-label" for="new_password">New password</label>
               <input class="form-control<?= $c ?>" type="password" id="new_password" name="new_password"
-                     required minlength="8" maxlength="72" autocomplete="new-password"><?= $m ?>
+                     required minlength="10" maxlength="64" autocomplete="new-password"><?= $m ?>
               <?php if (!$c): ?>
-                <div class="form-text">At least 8 characters with uppercase, lowercase, a number and a symbol.</div>
+                <div class="form-text">10–64 characters with an uppercase letter, a lowercase letter, a number and a symbol.</div>
               <?php endif; ?>
             </div>
             <?php [$c, $m] = field_err($errors, 'confirm_password'); ?>
@@ -220,7 +220,8 @@ require __DIR__ . '/_layout_top.php';
         <div class="card shadow-sm">
           <div class="card-body p-3 p-sm-4">
             <h2 class="h5 text-brand mb-2">My shop</h2>
-            <p class="mb-2 fw-semibold"><?= e($acc['shop_name'] ?? '—') ?></p>
+            <p class="mb-0 fw-semibold"><?= e($acc['shop_name'] ?? '—') ?></p>
+            <p class="small text-muted mb-2"><?= e($acc['address_city'] ?? '') ?></p>
             <?php $vs = $acc['verification_status'] ?? ''; ?>
             <span class="badge <?= ['approved' => 'text-bg-success', 'pending' => 'text-bg-warning', 'rejected' => 'text-bg-danger'][$vs] ?? 'text-bg-secondary' ?>">
               <?= e(['approved' => 'Approved', 'pending' => 'Pending review', 'rejected' => 'Not approved'][$vs] ?? 'Unknown') ?>

@@ -1,9 +1,12 @@
 <?php
 // auth/login.php
-// One login page for everyone. After logging in, the user's role decides where they go:
-//   admin  -> admin/index.php
-//   seller -> Seller Centre if approved, otherwise the status page
-//   buyer  -> back to the page they came from (e.g. cart), or the home page
+// One login page for everyone. After logging in:
+//   - if they were sent here from a page (e.g. cart, seller page, admin page),
+//     they go back to that page (for any role; that page still checks their role)
+//   - otherwise their role decides:
+//       admin  -> admin/index.php
+//       seller -> Seller Centre if approved, otherwise the status page
+//       buyer  -> the home page
 require_once __DIR__ . '/_bootstrap.php';
 
 // Lock the login for 5 minutes after 5 wrong passwords
@@ -80,8 +83,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seller_status' => $user['verification_status'],
             ];
 
-            // Buyers go back to where they were (e.g. cart), everyone else goes to their own page
-            $dest = ($user['user_role'] === 'buyer' && $redirect) ? $redirect : home_for($_SESSION['user']);
+            // Back to the page they came from (any role), otherwise their own home page
+            $dest = $redirect ?: home_for($_SESSION['user']);
             header('Location: ' . $dest);
             exit;
         }
@@ -107,6 +110,11 @@ require __DIR__ . '/_layout_top.php';
         <div class="alert alert-success"><?= e($notices[$_GET['registered']]) ?></div>
       <?php elseif (isset($_GET['logged_out'])): ?>
         <div class="alert alert-success">You have been logged out.</div>
+      <?php elseif (isset($_GET['suspended'])): ?>
+        <div class="alert alert-danger">Your account is suspended. Please contact support.</div>
+      <?php elseif (!empty($_SESSION['timed_out'])): ?>
+        <?php unset($_SESSION['timed_out']); ?>
+        <div class="alert alert-warning">You were logged out after 30 minutes of inactivity. Please log in again.</div>
       <?php endif; ?>
 
       <?php if (isset($errors['form'])): ?>
