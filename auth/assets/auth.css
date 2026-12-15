@@ -19,12 +19,14 @@ body { background: var(--sr-cream); }
 .text-brand { color: var(--sr-green); font-weight: 700; }
 
 .auth-page .btn-primary {
+  background-image: none; /* stop themes adding gradients */
   --bs-btn-bg: var(--sr-green); --bs-btn-border-color: var(--sr-green);
   --bs-btn-hover-bg: var(--sr-green-dark); --bs-btn-hover-border-color: var(--sr-green-dark);
   --bs-btn-active-bg: #0f2b1d; --bs-btn-active-border-color: #0f2b1d;
   --bs-btn-focus-shadow-rgb: 26, 73, 49;
 }
 .auth-page .btn-outline-primary {
+  background-image: none;
   --bs-btn-color: var(--sr-green); --bs-btn-border-color: var(--sr-green);
   --bs-btn-hover-bg: var(--sr-green); --bs-btn-hover-border-color: var(--sr-green); --bs-btn-hover-color: #fff;
   --bs-btn-active-bg: var(--sr-green); --bs-btn-active-border-color: var(--sr-green); --bs-btn-active-color: #fff;
@@ -42,3 +44,82 @@ body { background: var(--sr-cream); }
 .auth-page .form-check-input:checked { background-color: var(--sr-green); border-color: var(--sr-green); }
 .auth-page .form-label { font-weight: 600; }
 .auth-page .alert-success { background: #dfeadf; border-color: #c7dcc8; color: var(--sr-green); }
+
+
+/* ---------- Responsive sizes ----------
+   Phone  (<576px):  full width, 1 column, smaller logo & padding
+   Tablet (576–991): card up to 640px (register) / 480px (login)
+   PC     (992px+):  register card 860px with 2-column fields */
+.auth-page { margin-inline: auto; }
+.auth-narrow { max-width: 480px; }
+.auth-medium { max-width: 600px; }
+.auth-wide   { max-width: 640px; }
+@media (min-width: 992px) {
+  .auth-wide { max-width: 860px; }
+}
+
+.auth-logo { display: block; height: 56px; width: auto; margin: 0 auto 10px; }
+@media (min-width: 576px) { .auth-logo { height: 72px; } }
+
+.auth-page h1 { font-size: 1.5rem; }
+@media (min-width: 576px) { .auth-page h1 { font-size: 1.85rem; } }
+
+/* Phone: let the card touch the screen edges a little less */
+@media (max-width: 575.98px) {
+  .auth-page.container { padding-left: 12px; padding-right: 12px; }
+  .auth-page .nav-pills .nav-link { padding: .5rem .25rem; font-size: .95rem; }
+  .auth-page .btn-lg { font-size: 1.05rem; }
+}
+
+/* Become-a-seller: 3-step strip + account summary */
+.seller-steps { grid-template-columns: 1fr; }
+@media (min-width: 768px) { .seller-steps { grid-template-columns: repeat(3, 1fr); } }
+.seller-steps li { display: flex; align-items: center; gap: .6rem; background: #f6f2e8;
+  border: 1px solid var(--sr-border); border-radius: 10px; padding: .6rem .8rem; font-weight: 600; color: var(--sr-green); }
+.seller-steps span { flex: 0 0 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--sr-green); color: #fff; font-size: .9rem; }
+.auth-page .account-summary { background: #fcfbf7; }
+
+/* My profile */
+.auth-profile { max-width: 1080px; }
+.auth-profile h1 { font-size: 1.75rem; }
+.role-badge { background: var(--sr-gold); color: #3d300c; font-weight: 600; margin-right: .35rem; }
+.become-card { background: #f6f2e8; }
+/* ---------- My orders (orders/) ---------- */
+.orders-page { max-width: 1080px; }
+.orders-page h1 { font-size: 1.75rem; }
+.orders-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.orders-tab { padding: .35rem .8rem; border: 1px solid var(--sr-border); border-radius: 999px;
+  background: #fff; color: var(--sr-green) !important; font-weight: 600; font-size: .9rem; text-decoration: none !important; }
+.orders-tab span { color: #6c757d; font-weight: 500; margin-left: .15rem; }
+.orders-tab.active { background: var(--sr-green); border-color: var(--sr-green); color: #fff !important; }
+.orders-tab.active span { color: #dfeadf; }
+.order-card { transition: border-color .15s, box-shadow .15s; }
+.order-card:hover, .order-card:focus { border-color: var(--sr-green); box-shadow: 0 6px 18px rgba(26,73,49,.12) !important; }
+.order-steps { display: grid; gap: .75rem; }
+@media (min-width: 768px) { .order-steps { grid-template-columns: repeat(4, 1fr); } }
+.order-steps li { display: flex; align-items: center; gap: .6rem; color: #6c757d; }
+@media (min-width: 768px) { .order-steps li { flex-direction: column; text-align: center; gap: .3rem; } }
+.order-steps .dot { flex: 0 0 2rem; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--sr-border); background: #fff; font-weight: 700; font-size: .9rem; }
+.order-steps .label { font-weight: 600; }
+.order-steps .when { font-size: .8rem; }
+.order-steps li.done { color: var(--sr-green); }
+.order-steps li.done .dot { background: var(--sr-green); border-color: var(--sr-green); color: #fff; }
+.order-steps li.current { color: var(--sr-green); }
+.order-steps li.current .dot { border-color: var(--sr-green); color: var(--sr-green); }
+.order-totals { display: grid; grid-template-columns: 1fr auto; row-gap: .35rem; }
+.order-totals dt { font-weight: 400; color: #6c757d; }
+.order-totals dd { margin: 0; text-align: right; }
+.order-totals .total { font-weight: 700; color: var(--sr-green); padding-top: .4rem; border-top: 1px solid var(--sr-border); }
+
+/* ---------- Admin: users (admin/users.php) ---------- */
+.admin-users { max-width: 1200px; }
+.admin-users h1 { font-size: 1.75rem; }
+.admin-users .table td, .admin-users .table th { vertical-align: middle; }
+.admin-users .user-meta { font-size: .85rem; color: #6c757d; }
+.status-pill { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.status-pill.active, .status-pill.approved { background: #dfeadf; color: var(--sr-green); }
+.status-pill.suspended, .status-pill.rejected { background: #f8d7da; color: #842029; }
+.status-pill.pending { background: #f7e9c4; color: #7a5a12; }
+.status-pill.deleted { background: #e9ecef; color: #495057; }

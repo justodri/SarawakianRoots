@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/security.php';
 // Set $basePath to '' at the site root or '..' from a one-level subfolder.
 $basePath = $basePath ?? '';
 $pageTitle = $pageTitle ?? 'Sarawakian Roots';
@@ -30,9 +32,25 @@ $pageTitle = $pageTitle ?? 'Sarawakian Roots';
             <ul class="navbar-nav ms-lg-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/catalog/">Shop</a></li>
                 <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/shops/">Local sellers</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/auth/login.php">Sign in</a></li>
+                <?php if (isLoggedIn()): ?>
+                    <li class="nav-item"><a class="nav-link" href="<?= e(auth_url('profile.php')) ?>">Hi, <?= e(currentUser()['full_name'] ?? 'there') ?></a></li>
+                    <?php if (isAdmin()): ?>
+                        <li class="nav-item"><a class="nav-link" href="<?= e(app_url('admin/index.php')) ?>">Admin</a></li>
+
+                    <?php endif; ?>
+                    <li class="nav-item">
+                        <form action="<?= e(auth_url('logout.php')) ?>" method="post" class="m-0">
+                            <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                            <button class="btn btn-outline-dark btn-sm" type="submit">Log out</button>
+                        </form>
+                    </li>
+                <?php else: ?>
+                    <li class="nav-item"><a class="nav-link" href="<?= e(auth_url('login.php')) ?>">Sign in</a></li>
+                <?php endif; ?>
                 <li class="nav-item"><a class="btn btn-outline-dark btn-sm" href="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8') ?>/cart/">Cart <span class="visually-hidden">(view cart)</span></a></li>
             </ul>
         </div>
     </div>
 </nav>
+
+
