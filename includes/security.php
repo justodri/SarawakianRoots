@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/session.php';
+
 // Escape HTML output to prevent XSS
 function escapeOutput($value) {
     return htmlspecialchars(
@@ -11,9 +13,7 @@ function escapeOutput($value) {
 
 // Generate CSRF token
 function generateCSRFToken() {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
+    startSecureSession();
 
     if (empty($_SESSION['csrf_token'])) {
         $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -24,9 +24,8 @@ function generateCSRFToken() {
 
 // Validate CSRF token
 function validateCSRFToken($token) {
-    if (session_status() === PHP_SESSION_NONE) {
-        session_start();
-    }
+    startSecureSession();
+
 
     return isset($_SESSION['csrf_token'])
         && is_string($token)
