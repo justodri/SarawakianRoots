@@ -4,6 +4,8 @@ function catalogueCard(array $product): void
     $url = app_url('catalog/product.php?id=' . (int)$product['product_id']);
     $sellerUrl = app_url('shops/shop.php?id=' . (int)$product['seller_id']);
     $image = catalogueImage($product['image']);
+    $stock = (int)$product['product_stock'];
+    $own = isLoggedIn() && (int)currentUser()['user_id'] === (int)$product['seller_user_id'];
     ?>
     <article class="product-card h-100">
         <a class="product-art green" href="<?= e($url) ?>" aria-label="View <?= e($product['product_name']) ?>">
@@ -19,8 +21,15 @@ function catalogueCard(array $product): void
             <p class="small mb-2">Sold by <a href="<?= e($sellerUrl) ?>"><?= e($product['shop_name']) ?></a></p>
             <div class="d-flex justify-content-between align-items-center">
                 <strong>RM <?= number_format((float)$product['product_price'], 2) ?></strong>
-                <span class="small text-secondary"><?= (int)$product['product_stock'] > 0 ? 'In stock' : 'Out of stock' ?></span>
+                <span class="small text-secondary"><?= $stock > 0 ? 'In stock' : 'Out of stock' ?></span>
             </div>
+            <form class="card-cart mt-3" method="post" action="<?= e(app_url('cart/cart-action.php')) ?>" data-cart-form data-name="<?= e($product['product_name']) ?>">
+                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>">
+                <input type="hidden" name="quantity" value="1">
+                <button class="btn btn-dark btn-sm w-100 btn-cart" type="submit"<?= ($stock <= 0 || $own) ? ' disabled' : '' ?>><span class="btn-label"><?= $own ? 'Your product' : ($stock > 0 ? 'Add to cart' : 'Out of stock') ?></span></button>
+            </form>
         </div>
     </article>
     <?php

@@ -39,14 +39,22 @@ require __DIR__ . '/../includes/header.php';
                 </div>
                 <p class="small fw-semibold <?= $stock > 0 ? 'text-success' : 'text-secondary' ?>"><?= $stock > 0 ? $stock . ' in stock' : 'Out of stock' ?></p>
                 <?php if ($stock > 0 && !$ownProduct): ?>
-                    <form action="<?= e(app_url('cart/cart-action.php')) ?>" method="post" class="d-flex flex-wrap gap-2 mt-3">
+                    <?php /* Guests can add to cart too: no login needed until checkout */ ?>
+                    <form action="<?= e(app_url('cart/cart-action.php')) ?>" method="post" class="d-flex flex-wrap gap-2 mt-3" data-cart-form data-name="<?= e($product['product_name']) ?>">
                         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="add">
                         <input type="hidden" name="product_id" value="<?= (int)$product['product_id'] ?>">
                         <label class="visually-hidden" for="quantity">Quantity</label>
-                        <input id="quantity" class="form-control quantity-input" type="number" name="quantity" value="1" min="1" max="<?= $stock ?>" required>
-                        <button class="btn btn-dark flex-grow-1" type="submit">Add to cart</button>
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-btn" data-step="-1" aria-label="Decrease quantity">&minus;</button>
+                            <input id="quantity" class="form-control quantity-input" type="number" name="quantity" value="1" min="1" max="<?= min($stock, 99) ?>" required>
+                            <button type="button" class="qty-btn" data-step="1" aria-label="Increase quantity">+</button>
+                        </div>
+                        <button class="btn btn-dark flex-grow-1 btn-cart" type="submit"><span class="btn-label">Add to cart</span></button>
                     </form>
+                    <?php if (!isLoggedIn()): ?>
+                        <p class="small text-secondary mt-2 mb-0">No account needed to add items. You'll log in when you check out.</p>
+                    <?php endif; ?>
                 <?php elseif ($ownProduct): ?>
                     <p class="text-secondary">This product belongs to your shop.</p>
                 <?php endif; ?>
@@ -55,3 +63,4 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 </main>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
+
