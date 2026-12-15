@@ -83,6 +83,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'seller_status' => $user['verification_status'],
             ];
 
+            // Move anything they put in the cart as a guest into their account cart (M3)
+            require_once __DIR__ . '/../includes/guest_cart.php';
+            if (($moved = mergeGuestCartIntoUser((int)$user['user_id'])) > 0) {
+                $_SESSION['cart_merged'] = $moved;
+            }
+
             // Back to the page they came from (any role), otherwise their own home page
             $dest = $redirect ?: home_for($_SESSION['user']);
             header('Location: ' . $dest);
