@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/audit.php';
 
 requireAdmin();
 
@@ -47,17 +48,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $pdo->beginTransaction();
             try {
-                $upd   = $pdo->prepare("UPDATE settings SET setting_value = ?, updated_by = ? WHERE setting_key = ?");
-                $audit = $pdo->prepare(
-                    "INSERT INTO audit_logs (admin_id, entity_type, entity_id, field_name, old_value, new_value)
-                     VALUES (?, 'settings', 0, ?, ?, ?)"
-                );
+                $upd = $pdo->prepare("UPDATE settings SET setting_value = ?, updated_by = ? WHERE setting_key = ?");
 
                 foreach ($newValues as $key => $val) {
                     $old = $oldValues[$key] ?? null;
                     $upd->execute([$val, $admin_id, $key]);
                     if ($old !== $val) {
-                        $audit->execute([$admin_id, $key, $old, $val]);
+                        // Shared audit helper (M8, includes/audit.php)
+                        logAudit($pdo, $admin_id, 'settings', 0, $key, $old, $val);
                     }
                 }
 
