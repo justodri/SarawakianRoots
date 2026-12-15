@@ -16,7 +16,7 @@
         return form.reportValidity();
     }
 
-    async function load(page = 1) {
+    async function load(page = 1, scrollToResults = false) {
         if (!valid()) return;
         activeRequest?.abort();
         const controller = new AbortController();
@@ -26,6 +26,7 @@
         message.className = '';
         message.textContent = 'Loading products…';
         results.setAttribute('aria-busy', 'true');
+        results.classList.add('is-loading');   // fades the old results and shows the loading bar (motion.css)
         try {
             const response = await fetch(form.dataset.endpoint + '?' + params, {
                 signal: controller.signal,
@@ -38,12 +39,18 @@
             params.set('page', String(data.page));
             history.replaceState(null, '', form.action + '?' + params);
             message.textContent = '';
+            if (scrollToResults) {
+                results.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+            }
         } catch (error) {
             if (error.name === 'AbortError') return;
             message.className = 'alert alert-warning';
             message.textContent = error.message || 'Unable to load products.';
         } finally {
-            if (activeRequest === controller) results.removeAttribute('aria-busy');
+            if (activeRequest === controller) {
+                results.removeAttribute('aria-busy');
+                results.classList.remove('is-loading');
+            }
         }
     }
 
@@ -57,7 +64,7 @@
         const link = event.target.closest('[data-page]');
         if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        load(Number(link.dataset.page));
+        load(Number(link.dataset.page), true);
     });
 })();
 
