@@ -12,6 +12,13 @@
         <p class="small text-white-50 mb-0">&copy; <?= date('Y') ?> Sarawakian Roots. Supporting local Sarawak businesses.</p>
     </div>
 </footer>
+<div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
+<button class="to-top" type="button" aria-label="Back to top">&uarr;</button>
+<?php if (!empty($_SESSION['cart_merged'])): ?>
+    <div hidden data-flash="Welcome back! The items from your guest cart are now in your account cart." data-flash-link="<?= e(app_url('cart/')) ?>"></div>
+    <?php unset($_SESSION['cart_merged']); ?>
+<?php endif; ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= e(app_url('assets/js/motion.js')) ?>" defer></script>
 </body>
 </html>
