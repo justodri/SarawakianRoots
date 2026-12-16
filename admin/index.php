@@ -7,7 +7,7 @@ $config = require __DIR__ . '/../includes/config.php';
 $conn = new mysqli($config['db_host']??'127.0.0.1',$config['db_user']??'root',$config['db_pass']??'',$config['db_name']??'sarawakian_roots',$config['db_port']??3306);
 if ($conn->connect_error){ die("DB Failed: ".$conn->connect_error); }
 
-$total_sales  = $conn->query("SELECT COALESCE(SUM(total),0) AS c FROM orders WHERE order_status IN ('shipped','delivered')")->fetch_assoc()['c'];
+$total_sales  = $conn->query("SELECT COALESCE(SUM(total),0) AS c FROM orders WHERE order_status IN ('completed')")->fetch_assoc()['c'];
 $total_buyers = $conn->query("SELECT COUNT(user_id) AS c FROM users")->fetch_assoc()['c'];
 $total_sellers= $conn->query("SELECT COUNT(seller_id) AS c FROM seller_profiles")->fetch_assoc()['c'];
 $low_stock    = $conn->query("SELECT COUNT(product_id) AS c FROM products WHERE product_stock<=5 AND product_available=1")->fetch_assoc()['c'];
