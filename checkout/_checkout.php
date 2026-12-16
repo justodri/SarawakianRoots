@@ -24,10 +24,31 @@ const MAX_QTY_PER_PRODUCT = 10;
 
 const PAYMENT_METHODS = [
     'card'    => ['Credit / debit card', 'Demo only. No card details are collected.'],
-    'fpx'     => ['FPX online banking', 'Maybank2u, CIMB Clicks, Bank Islam'],
-    'ewallet' => ['E-wallet', "Touch 'n Go, Boost, GrabPay"],
-    'cod'     => ['Cash on delivery', 'Pay when your parcel arrives'],
+    'fpx'     => ['FPX online banking', 'Pay straight from your bank account.'],
+    'ewallet' => ['E-wallet', 'Pay with your e-wallet app.'],
+    'cod'     => ['Cash on delivery', 'Pay when your parcel arrives.'],
 ];
+
+/**
+ * Small grey name tags shown under each method. Plain text only: we don't use the
+ * real bank/brand logos (they are trademarks and this is a demo payment).
+ */
+const PAYMENT_METHOD_BRANDS = [
+    'card'    => ['Visa', 'Mastercard', 'AMEX'],
+    'fpx'     => ['Maybank2u', 'CIMB Clicks', 'Bank Islam', 'RHB', 'Public Bank'],
+    'ewallet' => ["Touch 'n Go", 'Boost', 'GrabPay', 'ShopeePay'],
+    'cod'     => ['Cash', 'Exact change helps'],
+];
+
+/** <img> tag for a payment method's icon (our own SVGs in checkout/assets/img/). */
+function paymentMethodIcon(string $method, string $class = 'sr-method-icon'): string
+{
+    if (!array_key_exists($method, PAYMENT_METHODS)) {
+        return '';
+    }
+    return '<img class="' . e($class) . '" src="' . e(app_url('checkout/assets/img/' . $method . '.svg'))
+        . '" alt="" width="48" height="32">';
+}
 
 /** A checkout problem the buyer can fix (stock changed, product removed...). Holds one or more messages. */
 class CheckoutException extends RuntimeException
@@ -54,12 +75,19 @@ class PaymentFailedException extends RuntimeException
 // Small helpers
 // ---------------------------------------------------------------------------
 
-/** The settings array from includes/config.php. */
+/**
+ * The settings array from config.php (SMTP settings, checkout_lock_delay...).
+ * Finds the file in the same places as includes/db.php (sr_db_config_path()):
+ * SR_CONFIG_FILE, then <above web root>/sr-config/config.php (live host), then includes/config.php.
+ * If it can't be read, returns [] so checkout still works (email just stays off).
+ */
 function appConfig(): array
 {
     static $config = null;
     if ($config === null) {
-        $config = require __DIR__ . '/../includes/config.php';
+        $path   = sr_db_config_path();
+        $loaded = $path !== null ? require $path : null;
+        $config = is_array($loaded) ? $loaded : [];
     }
     return $config;
 }
@@ -87,15 +115,28 @@ function takeFlash(): array
     return $messages;
 }
 
+/**
+ * URL of a product picture, or null (the page then shows a blank box).
+ * Same rules as the shop pages (catalogueImage() in catalog/_data.php):
+ *   - a bare file name is a seller upload, so it lives in uploads/   (M6 saves only the name)
+ *   - a path must be inside uploads/ or assets/images/                (seed pictures, M1)
+ *   - JPG, PNG, WebP or GIF only, and the file must really exist
+ */
 function productImageUrl(?string $image): ?string
 {
-    if ($image === null || $image === '') {
+    if ($image === null || trim($image) === '') {
         return null;
     }
-    if (preg_match('#^https?://#i', $image)) {
-        return $image;
+    $path = ltrim(str_replace('\\', '/', trim($image)), '/');
+    if (!str_contains($path, '/')) {
+        $path = 'uploads/' . $path;
     }
-    return app_url($image);
+    if (!preg_match('~^(?:uploads|assets/images)/[A-Za-z0-9_./ -]+\.(?:jpg|jpeg|png|webp|gif)$~iD', $path)
+        || in_array('..', explode('/', $path), true)
+        || !is_file(dirname(__DIR__) . '/' . $path)) {
+        return null;
+    }
+    return app_url(implode('/', array_map('rawurlencode', explode('/', $path))));
 }
 
 /** Checkout pages are for buyers and sellers. Admins don't shop. */
