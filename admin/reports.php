@@ -62,6 +62,7 @@ body{font-family:'Inter',sans-serif;background:#f9fafb;color:#1f2937;}
         <li class="nav-item"><a class="nav-link" href="approvals.php">Approvals</a></li>
         <li class="nav-item"><a class="nav-link" href="products.php">Manage Products</a></li>
         <li class="nav-item"><a class="nav-link active" href="reports.php">Reports</a></li>
+        <li class="nav-item"><a class="nav-link" href="settings.php">Settings</a></li>
         <li class="nav-item"><a class="nav-link" href="../index.php">View Home Page</a></li>
       </ul>
       <ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link text-danger" href="../auth/logout.php">Logout</a></li></ul>
