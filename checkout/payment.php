@@ -62,7 +62,7 @@ require __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="sr-detail-box text-start">
-          <div class="sr-sum-row"><span>Payment method</span><strong><?= e(paymentMethodLabel($checkout['method'])) ?></strong></div>
+          <div class="sr-sum-row align-items-center"><span>Payment method</span><strong class="sr-pay-method"><?= paymentMethodIcon($checkout['method'], 'sr-method-icon sm') ?><?= e(paymentMethodLabel($checkout['method'])) ?></strong></div>
           <div class="sr-sum-row"><span>Deliver to</span><strong><?= e($ship['city']) ?>, <?= e($ship['state']) ?></strong></div>
           <div class="sr-total-row mb-0 pb-0"><span class="fs-6">Amount to pay</span><span class="sr-amount"><?= money($totals['total']) ?></span></div>
         </div>
