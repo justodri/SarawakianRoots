@@ -123,3 +123,170 @@ body { background: var(--sr-cream); }
 .status-pill.suspended, .status-pill.rejected { background: #f8d7da; color: #842029; }
 .status-pill.pending { background: #f7e9c4; color: #7a5a12; }
 .status-pill.deleted { background: #e9ecef; color: #495057; }
+
+/* =====================================================================
+   Account pages design (login, register, seller, logout, profile)
+   Only the look is changed here, nothing works differently.
+
+   Calm and symmetrical on every screen:
+   - the picture is a wide banner at the top with a soft curved bottom edge
+   - the logo sits in a white circle on the curve, joining picture and form
+   - the form is directly on the warm cream page (no box, no blur), centred
+   .login-bg = login page, .auth-bg = the other account pages.
+   ===================================================================== */
+.login-bg, .auth-bg {
+  --pic: url('login-bg-phone.jpg');
+  --pic-pos: center 28%;
+  background: #fbf8f2;
+  min-height: calc(100vh - 57px);
+  padding-bottom: 3rem;
+}
+@media (min-width: 576px) { .login-bg, .auth-bg { --pic: url('login-bg-desktop.jpg'); --pic-pos: 75% 35%; } }
+
+/* Picture banner with a curved bottom */
+.login-bg::before, .auth-bg::before {
+  content: "";
+  display: block;
+  height: clamp(190px, 32vh, 320px);
+  background: var(--pic) var(--pic-pos) / cover no-repeat;
+  clip-path: ellipse(90% 100% at 50% 0%);
+}
+.auth-bg:has(.auth-profile)::before { height: clamp(160px, 26vh, 260px); }
+
+/* The form: straight on the page, centred, overlapping the curve a little */
+.login-bg .auth-page, .auth-bg .auth-page {
+  position: relative;
+  margin-top: -64px;
+  padding-top: 0 !important;
+}
+.login-bg .auth-page > .card, .auth-bg:not(:has(.auth-profile)) .auth-page > .card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+.login-bg .auth-page > .card > .card-body,
+.auth-bg:not(:has(.auth-profile)) .auth-page > .card > .card-body { padding: 0 .25rem !important; }
+.login-bg .auth-page.auth-narrow { max-width: 420px; }
+.auth-bg .auth-page.auth-narrow, .auth-bg .auth-page.auth-medium { max-width: 460px; }
+.auth-bg:not(:has(.auth-profile)) .auth-page.auth-wide,
+.auth-bg:not(:has(.auth-profile)) .auth-page:not(.auth-narrow):not(.auth-medium) { max-width: 640px !important; }
+
+/* Logo in a white circle that sits on the curve */
+.login-bg .auth-logo, .auth-bg .auth-logo {
+  width: 112px; height: 112px;
+  object-fit: contain;
+  padding: 16px;
+  margin: 0 auto 1.25rem;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(60,40,10,.14);
+}
+@media (max-width: 575.98px) {
+  .login-bg .auth-logo, .auth-bg .auth-logo { width: 96px; height: 96px; padding: 14px; }
+  .login-bg .auth-page, .auth-bg .auth-page { margin-top: -54px; }
+}
+
+/* Pages without the logo (profile) start just under the curve */
+.auth-bg .auth-profile { margin-top: -40px; padding-bottom: 0 !important; }
+.auth-bg .auth-profile > .d-flex:first-child,
+.auth-bg .auth-profile .card {
+  background: #fff;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(60,40,10,.08) !important;
+}
+.auth-bg .auth-profile > .d-flex:first-child { padding: 1.25rem 1.5rem; }
+.auth-bg .auth-profile .card .card { box-shadow: none !important; border: 1px solid #f0e9dc; }
+.auth-bg .auth-profile form[action="logout.php"] .btn-link { margin-top: .5rem; text-decoration: none; font-weight: 600; }
+
+/* ---------- Type ---------- */
+.login-bg h1, .auth-bg h1 { font-weight: 700; letter-spacing: -.02em; color: var(--sr-green); }
+.login-bg .text-muted, .auth-bg .text-muted { color: #6f6a60 !important; }
+.login-bg .form-label, .auth-bg .form-label { font-weight: 600; font-size: .875rem; color: #3a3a33; margin-bottom: .4rem; }
+.auth-bg h2.text-uppercase { font-size: .75rem; letter-spacing: .12em; color: #9a9384 !important; }
+
+/* ---------- Inputs: white, warm thin border, green when typing ---------- */
+.login-bg .form-control, .login-bg .form-select,
+.auth-bg .form-control, .auth-bg .form-select {
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid #e8dfcf;
+  background-color: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.login-bg textarea.form-control, .auth-bg textarea.form-control { min-height: 84px; }
+.login-bg .form-control:focus, .login-bg .form-select:focus,
+.auth-bg .form-control:focus, .auth-bg .form-select:focus {
+  border-color: var(--sr-green);
+  box-shadow: 0 0 0 4px rgba(26,73,49,.10);
+}
+.login-bg .form-control::placeholder, .auth-bg .form-control::placeholder { color: #aca595; }
+.login-bg .form-control:disabled, .login-bg .form-control[readonly],
+.auth-bg .form-control:disabled, .auth-bg .form-control[readonly] { background-color: #f3eee4; color: #6f6a60; }
+.login-bg .form-control.is-invalid, .auth-bg .form-control.is-invalid,
+.login-bg .form-select.is-invalid, .auth-bg .form-select.is-invalid { border-color: #dc3545; }
+
+/* ---------- Buttons ---------- */
+.login-bg .btn, .auth-bg .btn { border-radius: 12px; font-weight: 600; transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, color .15s ease; }
+.login-bg .btn-primary, .auth-bg .btn-primary { min-height: 50px; box-shadow: 0 6px 16px rgba(26,73,49,.22); }
+.login-bg .btn-primary:hover, .auth-bg .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(26,73,49,.28); }
+.login-bg .btn-primary:active, .auth-bg .btn-primary:active { transform: none; }
+.login-bg .btn-outline-primary, .auth-bg .btn-outline-primary {
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #e2d8c5;
+  --bs-btn-hover-bg: var(--sr-green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-border-color: var(--sr-green);
+}
+.login-bg hr, .auth-bg hr { border-color: #e8dfcf; opacity: 1; }
+
+/* Buyer / Seller switch */
+.auth-bg .nav-pills { border: 0 !important; border-radius: 14px !important; background: #f1ebdf !important; padding: 4px !important; }
+.auth-bg .nav-pills .nav-link { border-radius: 10px; color: #6f6a60; }
+.auth-bg .nav-pills .nav-link.active { background: #fff; color: var(--sr-green); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+/* ---------- Motion: the form fades up when the page opens ---------- */
+@keyframes srFadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.login-bg .auth-page, .auth-bg .auth-page { animation: srFadeUp .5s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .login-bg .auth-page, .auth-bg .auth-page { animation: none; }
+  .login-bg .btn, .auth-bg .btn { transition: none; }
+}
+
+/* ---------- Below the form: no empty block ----------
+   The space under the banner fills the screen, the form sits in the middle of it,
+   and the cream slowly turns into a soft green near the bottom so the page flows
+   into the green footer instead of ending in a blank area. */
+.login-bg, .auth-bg {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+  margin-bottom: -3rem;                 /* cancels the footer's top gap */
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 45%, rgba(255,255,255,.9), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, #fbf8f2 0%, #fbf8f2 55%, #eef2ea 82%, #dfe8de 100%);
+}
+.login-bg .auth-page, .auth-bg .auth-page {
+  flex: 1 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;              /* form sits in the middle of the free space */
+  padding-bottom: 4rem !important;
+}
+.auth-bg .auth-profile { justify-content: flex-start; }
+
+/* ---------- Icons inside the login inputs (envelope / lock) ---------- */
+.auth-page .input-icon {
+  padding-left: 2.75rem;
+  background-repeat: no-repeat;
+  background-position: 1rem center;
+  background-size: 18px 18px;
+}
+.auth-page .icon-mail {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3 7 9 6 9-6'/%3E%3C/svg%3E");
+}
+.auth-page .icon-lock {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+}

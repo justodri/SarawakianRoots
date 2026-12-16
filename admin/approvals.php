@@ -1,19 +1,94 @@
+
 <?php
 require_once __DIR__ . '/../auth/guard.php';
-require_role('admin');
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/audit.php';
 
-$config = require __DIR__ . '/../includes/config.php';
-$conn = new mysqli($config['db_host']??'127.0.0.1',$config['db_user']??'root',$config['db_pass']??'',$config['db_name']??'sarawakian_roots',$config['db_port']??3306);
-if ($conn->connect_error){ die("DB Failed: ".$conn->connect_error); }
+requireAdmin();
 
-if ($_SERVER['REQUEST_METHOD']==='POST'){
-    $pid=$_POST['product_id']; $act=$_POST['action'];
-    $new=($act==='approve')?'approved':'rejected';
-    $stmt=$conn->prepare("UPDATE products SET product_status=? WHERE product_id=?");
-    $stmt->bind_param("si",$new,$pid); $stmt->execute();
-    header("Location: approvals.php?done=1"); exit();
+$pdo = db();
+$admin = currentUser();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    if (!csrf_check()) {
+        http_response_code(403);
+        exit('Invalid CSRF token.');
+    }
+
+    $pid = filter_var(
+        $_POST['product_id'] ?? null,
+        FILTER_VALIDATE_INT
+    );
+
+    $act = $_POST['action'] ?? '';
+
+    if (!$pid || $pid < 1 ||
+        !in_array($act, ['approve', 'reject'], true)) {
+        http_response_code(400);
+        exit('Invalid request.');
+    }
+
+    $new = ($act === 'approve') ? 'approved' : 'rejected';
+
+    try {
+        $pdo->beginTransaction();
+
+        $stmt = $pdo->prepare(
+            "SELECT product_status FROM products
+             WHERE product_id = ? FOR UPDATE"
+        );
+        $stmt->execute([$pid]);
+        $old = $stmt->fetchColumn();
+
+        if ($old !== 'pending') {
+            throw new RuntimeException('Product is not pending.');
+        }
+
+        $stmt = $pdo->prepare(
+            "UPDATE products SET product_status = ?
+             WHERE product_id = ?"
+        );
+        $stmt->execute([$new, $pid]);
+
+        if (!logAudit(
+            $pdo,
+            (int)$admin['user_id'],
+            'products',
+            $pid,
+            'product_status',
+            $old,
+            $new
+        )) {
+            throw new RuntimeException('Audit logging failed.');
+        }
+
+        $pdo->commit();
+
+        header('Location: approvals.php?done=1');
+        exit;
+
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        error_log($e->getMessage());
+        http_response_code(500);
+        exit('Unable to update product status.');
+    }
 }
-$result=$conn->query("SELECT p.product_id,p.product_name,p.product_price,p.product_stock,s.shop_name FROM products p LEFT JOIN seller_profiles s ON p.seller_id=s.seller_id WHERE p.product_status='pending'");
+
+$result = $pdo->query(
+    "SELECT p.product_id, p.product_name,
+            p.product_price, p.product_stock,
+            s.shop_name
+     FROM products p
+     LEFT JOIN seller_profiles s
+     ON p.seller_id = s.seller_id
+     WHERE p.product_status = 'pending'"
+)->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -65,22 +140,33 @@ body{font-family:'Inter',sans-serif;background:#f9fafb;color:#1f2937;}
     <p class="text-muted mb-0">Review products submitted by sellers.</p>
   </div>
   <?php if(isset($_GET['done'])): ?><div class="alert alert-success border-0 shadow-sm" style="border-radius:12px;">Product status updated successfully!</div><?php endif; ?>
-  <?php if($result->num_rows>0): ?>
+  <?php if(count($result)>0): ?>
     <div class="modern-card p-4"><div class="table-responsive"><table class="table">
       <thead><tr><th>Product Name</th><th>Seller</th><th>Price (RM)</th><th>Stock</th><th>Actions</th></tr></thead>
       <tbody>
-      <?php while($row=$result->fetch_assoc()): ?>
+      <?php foreach($result as $row): ?>
         <tr>
           <td class="fw-medium"><?= htmlspecialchars($row['product_name']) ?></td>
           <td><?= htmlspecialchars($row['shop_name']??'Unknown Seller') ?></td>
           <td>RM <?= number_format($row['product_price'],2) ?></td>
           <td><?= $row['product_stock'] ?></td>
           <td>
-            <form method="POST" style="display:inline;"><input type="hidden" name="product_id" value="<?= $row['product_id'] ?>"><input type="hidden" name="action" value="approve"><button type="submit" class="btn-approve">Approve</button></form>
-            <form method="POST" style="display:inline;"><input type="hidden" name="product_id" value="<?= $row['product_id'] ?>"><input type="hidden" name="action" value="reject"><button type="submit" class="btn-reject">Reject</button></form>
-          </td>
+             <form method="POST" style="display:inline;">
+    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+    <input type="hidden" name="product_id" value="<?= $row['product_id'] ?>">
+    <input type="hidden" name="action" value="approve">
+    <button type="submit" class="btn-approve">Approve</button>
+</form>
+
+<form method="POST" style="display:inline;">
+    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+    <input type="hidden" name="product_id" value="<?= $row['product_id'] ?>">
+    <input type="hidden" name="action" value="reject">
+    <button type="submit" class="btn-reject">Reject</button>
+</form>
+</td>
         </tr>
-      <?php endwhile; ?>
+      <?php endforeach; ?>
       </tbody></table></div></div>
   <?php else: ?>
     <div class="empty-state"><div class="icon">✅</div><h4 class="fw-bold mb-2" style="color:#111827;">All caught up!</h4><p class="text-muted mb-4">No pending products to review. Great job!</p><a href="index.php" class="btn-back">Back to Dashboard</a></div>

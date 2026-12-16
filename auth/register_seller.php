@@ -68,6 +68,8 @@ $pageTitle = 'Register as Seller';
 $activeTab = 'seller';
 require __DIR__ . '/_layout_top.php';
 ?>
+<!-- Picture background behind the card (see auth.css) -->
+<div class="auth-bg">
 <main class="auth-page auth-wide container py-4 py-md-5">
   <div class="card shadow-sm">
     <div class="card-body p-3 p-sm-4 p-lg-5">
@@ -99,4 +101,5 @@ require __DIR__ . '/_layout_top.php';
     </div>
   </div>
 </main>
+</div>
 <?php require __DIR__ . '/_layout_bottom.php'; ?>
