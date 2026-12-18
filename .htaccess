@@ -1,0 +1,2 @@
+ErrorDocument 403 /SarawakianRoots/errors/403.php
+ErrorDocument 404 /SarawakianRoots/errors/404.php
