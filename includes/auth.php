@@ -156,7 +156,8 @@ function homeFor(array $user): string
 function denyAccess(): void
 {
     http_response_code(403);
-    exit('403 – You do not have permission to view this page.');
+    require __DIR__ . '/../errors/403.php';
+    exit;
 }
 
 /**

@@ -1,30 +1,36 @@
 <?php
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/guest_cart.php';
 
-requireLogin();
+$isGuest = !isLoggedIn();
+if (!$isGuest) {
+    requireLogin();
+}
+$user_id = $isGuest ? 0 : (int)currentUser()['user_id'];
 
-$pdo     = db();
-$user_id = (int)currentUser()['user_id'];
-
-$stmt = $pdo->prepare(
-    "SELECT ci.cart_item_id, ci.quantity,
-            p.product_id, p.product_name, p.product_price, p.product_stock,
-            p.product_available, p.product_status,
-            s.shop_name, s.verification_status
-     FROM carts c
-     JOIN cart_items ci ON ci.cart_id = c.cart_id
-     JOIN products p ON p.product_id = ci.product_id
-     JOIN seller_profiles s ON s.seller_id = p.seller_id
-     WHERE c.user_id = ?
-     ORDER BY s.shop_name ASC, ci.cart_item_id DESC"
-);
-$stmt->execute([$user_id]);
-$items = $stmt->fetchAll();
+if ($isGuest) {
+    $items = guestCartItems();
+} else {
+    $pdo  = db();
+    $stmt = $pdo->prepare(
+        "SELECT ci.cart_item_id, ci.quantity,
+                p.product_id, p.product_name, p.product_price, p.product_stock,
+                p.product_available, p.product_status,
+                s.shop_name, s.verification_status
+         FROM carts c
+         JOIN cart_items ci ON ci.cart_id = c.cart_id
+         JOIN products p ON p.product_id = ci.product_id
+         JOIN seller_profiles s ON s.seller_id = p.seller_id
+         WHERE c.user_id = ?
+         ORDER BY s.shop_name ASC, ci.cart_item_id DESC"
+    );
+    $stmt->execute([$user_id]);
+    $items = $stmt->fetchAll();
+}
 
 $subtotal    = 0.0;
 $total_items = 0;
@@ -41,7 +47,18 @@ require __DIR__ . '/../includes/header.php';
         <a href="../catalog/" class="btn btn-outline-dark btn-sm">Continue Shopping</a>
     </div>
 
+    <?php if ($isGuest && !empty($items)): ?>
+        <div class="alert alert-info">You're shopping as a guest. Log in at checkout and your cart comes with you.</div>
+    <?php endif; ?>
+
     <div id="cart-feedback">
+        <?php if (!empty($_SESSION['cart_merged'])): ?>
+            <div class="alert alert-success">
+                <?= (int)$_SESSION['cart_merged'] ?> item(s) from your guest cart were moved to your account.
+            </div>
+            <?php unset($_SESSION['cart_merged']); ?>
+        <?php endif; ?>
+
         <?php if (isset($_GET['added'])): ?>
             <div class="alert alert-success">Item added to your cart.</div>
         <?php elseif (isset($_GET['updated'])): ?>
@@ -82,7 +99,10 @@ require __DIR__ . '/../includes/header.php';
     </div>
 
     <?php if (!empty($items)): ?>
-        <div id="cart-content" class="row g-4" data-csrf="<?= e(csrf_token()) ?>" data-api="<?= e(app_url('api/cart.php')) ?>">
+        <div id="cart-content" class="row g-4"
+             data-guest="<?= $isGuest ? '1' : '0' ?>"
+             data-csrf="<?= e(csrf_token()) ?>"
+             data-api="<?= e(app_url('api/cart.php')) ?>">
             <div class="col-lg-8">
                 <div class="card shadow-sm">
                     <div class="table-responsive">
@@ -106,8 +126,8 @@ require __DIR__ . '/../includes/header.php';
                                     $line_total = $price * $qty;
 
                                     $is_unapproved = ((int)$row['product_available'] !== 1)
-                                        || ($row['product_status'] !== 'approved')
-                                        || ($row['verification_status'] !== 'approved');
+                                        || (isset($row['product_status']) && $row['product_status'] !== 'approved')
+                                        || (isset($row['verification_status']) && $row['verification_status'] !== 'approved');
                                     $stock_issue   = (!$is_unapproved && $stock < $qty);
 
                                     if ($is_unapproved || $stock_issue) {
@@ -136,6 +156,7 @@ require __DIR__ . '/../includes/header.php';
                                             <form method="post" action="cart-action.php" class="d-flex gap-1 js-cart-update-form">
                                                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                                 <input type="hidden" name="cart_item_id" value="<?= $item_id ?>">
+                                                <input type="hidden" name="product_id" value="<?= (int)$row['product_id'] ?>">
                                                 <input type="number" name="quantity" class="form-control form-control-sm js-qty-input"
                                                        min="1" max="<?= max(1, $stock) ?>" value="<?= $qty ?>" required>
                                                 <button type="submit" name="action" value="update" class="btn btn-outline-secondary btn-sm">Set</button>
@@ -146,6 +167,7 @@ require __DIR__ . '/../includes/header.php';
                                             <form method="post" action="cart-action.php" class="js-cart-remove-form">
                                                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                                 <input type="hidden" name="cart_item_id" value="<?= $item_id ?>">
+                                                <input type="hidden" name="product_id" value="<?= (int)$row['product_id'] ?>">
                                                 <button type="submit" name="action" value="remove" class="btn btn-link text-danger btn-sm p-0">Remove</button>
                                             </form>
                                         </td>
@@ -173,6 +195,9 @@ require __DIR__ . '/../includes/header.php';
                         <div id="checkout-cta">
                             <?php if ($has_invalid): ?>
                                 <button class="btn btn-secondary w-100" disabled>Fix item issues to checkout</button>
+                            <?php elseif ($isGuest): ?>
+                                <a href="<?= e(auth_url('login.php') . '?redirect=' . rawurlencode(app_url('checkout/'))) ?>" class="btn btn-dark w-100">Log in to checkout</a>
+                                <p class="small text-muted text-center mt-2 mb-0">New here? <a href="<?= e(auth_url('register.php')) ?>">Create an account</a></p>
                             <?php else: ?>
                                 <a href="../checkout/" class="btn btn-dark w-100">Proceed to Checkout</a>
                             <?php endif; ?>
@@ -189,9 +214,26 @@ require __DIR__ . '/../includes/header.php';
     const container = document.getElementById('cart-content');
     if (!container) return;
 
+    const isGuest  = container.dataset.guest === '1';
     const apiUrl   = container.dataset.api;
     const csrf     = container.dataset.csrf;
     const feedback = document.getElementById('cart-feedback');
+
+    // Custom tooltip bubble text when quantity < 1 or empty
+    container.addEventListener('invalid', (event) => {
+        const input = event.target.closest('.js-qty-input');
+        if (!input) return;
+        if (input.validity.rangeUnderflow || input.validity.valueMissing) {
+            input.setCustomValidity('Quantity must be at least 1.');
+        }
+    }, true);
+
+    container.addEventListener('input', (event) => {
+        const input = event.target.closest('.js-qty-input');
+        if (input) input.setCustomValidity('');
+    });
+
+    if (isGuest) return;
 
     function showFeedback(message, type = 'success') {
         feedback.innerHTML = '';

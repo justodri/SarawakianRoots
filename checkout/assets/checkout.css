@@ -61,6 +61,12 @@
 .btn-sr-outline { background: #fff; color: var(--sr-green); border: 1px solid var(--sr-green); border-radius: 6px; font-weight: 600; padding: .65rem 1.2rem; }
 .btn-sr-outline:hover, .btn-sr-outline:focus { background: var(--sr-green-soft); color: var(--sr-green); }
 .btn-sr:disabled, .btn-sr-outline:disabled { opacity: .65; }
+/* Keep button text on one line and dead centre (buttons and <a> buttons alike) */
+.btn-sr, .btn-sr-outline { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-align: center; white-space: nowrap; }
+
+/* Voucher box: the input shrinks, the Apply / Remove button keeps its full width */
+.sr-voucher-row .form-control { flex: 1 1 auto; min-width: 0; }
+.sr-voucher-row .btn { flex: 0 0 auto; padding-left: 1rem; padding-right: 1rem; }
 .sr-link { color: var(--sr-rust); font-weight: 600; text-decoration: none; }
 .sr-link:hover { text-decoration: underline; color: var(--sr-rust); }
 
@@ -81,6 +87,13 @@
 .sr-method:has(input:checked) { border-color: var(--sr-green); background: var(--sr-green-soft); }
 .sr-method-name { font-weight: 600; }
 .sr-method-desc { color: var(--sr-muted); font-size: .87rem; }
+.sr-method-text { min-width: 0; }
+.sr-method-icon { width: 48px; height: 32px; flex: none; border-radius: 5px; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.sr-method-icon.sm { width: 36px; height: 24px; }
+.sr-brands { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .4rem; }
+.sr-brand { background: #fff; border: 1px solid var(--sr-border); color: var(--sr-muted); border-radius: 999px; padding: .05rem .55rem; font-size: .72rem; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.sr-method:has(input:checked) .sr-brand { border-color: #cfe0d4; }
+.sr-pay-method { display: inline-flex; align-items: center; gap: .5rem; }
 
 /* Summary */
 .sr-summary { position: sticky; top: 90px; }

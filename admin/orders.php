@@ -11,6 +11,7 @@ require_once __DIR__ . '/../includes/security.php';
 require_once __DIR__ . '/../includes/orders.php';
 
 requireAdmin();
+$pdo   = db();   // the shared PDO connection from includes/db.php (M1)
 $admin = currentUser();
 
 const ORDERS_PER_PAGE = 10;

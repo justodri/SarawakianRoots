@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" width="48" height="32" role="img" aria-label="Card">
+  <rect x="1" y="1" width="46" height="30" rx="5" fill="#1d4a35"/>
+  <rect x="1" y="7" width="46" height="5" fill="#0f2c1f"/>
+  <rect x="6" y="16" width="9" height="7" rx="1.5" fill="#e7c46b"/>
+  <rect x="6" y="25" width="16" height="2" rx="1" fill="#cfe0d4"/>
+  <circle cx="35" cy="22" r="4.5" fill="#c4683f" fill-opacity=".9"/>
+  <circle cx="40" cy="22" r="4.5" fill="#e7c46b" fill-opacity=".9"/>
+</svg>

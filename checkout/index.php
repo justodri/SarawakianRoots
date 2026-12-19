@@ -236,9 +236,15 @@ require __DIR__ . '/../includes/header.php';
             <?php foreach (PAYMENT_METHODS as $key => [$label, $desc]): ?>
               <label class="sr-method">
                 <input class="form-check-input" type="radio" name="method" value="<?= e($key) ?>" <?= $method === $key ? 'checked' : '' ?>>
-                <span>
+                <?= paymentMethodIcon($key) ?>
+                <span class="sr-method-text">
                   <span class="sr-method-name d-block"><?= e($label) ?></span>
-                  <span class="sr-method-desc"><?= e($desc) ?></span>
+                  <span class="sr-method-desc d-block"><?= e($desc) ?></span>
+                  <span class="sr-brands" aria-label="Accepted: <?= e(implode(', ', PAYMENT_METHOD_BRANDS[$key] ?? [])) ?>">
+                    <?php foreach (PAYMENT_METHOD_BRANDS[$key] ?? [] as $brand): ?>
+                      <span class="sr-brand"><?= e($brand) ?></span>
+                    <?php endforeach; ?>
+                  </span>
                 </span>
               </label>
             <?php endforeach; ?>
@@ -251,7 +257,7 @@ require __DIR__ . '/../includes/header.php';
             <h2 id="summary-heading">Order summary</h2>
 
             <label class="form-label" for="voucher_code">Voucher code</label>
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 sr-voucher-row">
               <input class="form-control<?= $voucherError ? ' is-invalid' : '' ?>" id="voucher_code" name="voucher_code"
                      maxlength="30" value="<?= e($voucherCode ?? ($_POST['voucher_code'] ?? '')) ?>" <?= $voucher ? 'readonly' : '' ?>>
               <?php if ($voucher): ?>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" width="48" height="32" role="img" aria-label="Online banking">
+  <rect x="1" y="1" width="46" height="30" rx="5" fill="#eef4ef" stroke="#1d4a35" stroke-width="1.5"/>
+  <path d="M24 5 L37 11 H11 Z" fill="#1d4a35"/>
+  <rect x="11" y="12" width="26" height="2" fill="#1d4a35"/>
+  <rect x="13" y="15" width="3" height="9" fill="#1d4a35"/>
+  <rect x="19.5" y="15" width="3" height="9" fill="#1d4a35"/>
+  <rect x="25.5" y="15" width="3" height="9" fill="#1d4a35"/>
+  <rect x="32" y="15" width="3" height="9" fill="#1d4a35"/>
+  <rect x="10" y="25" width="28" height="2.5" rx="1" fill="#1d4a35"/>
+</svg>

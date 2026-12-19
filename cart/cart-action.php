@@ -4,19 +4,25 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/guest_cart.php';
 
-requireLogin();
+if (isLoggedIn()) {
+    requireLogin();
+}
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_check()) {
-    header('Location: index.php?err=csrf');
-    exit;
+    cartFinish('csrf');
+}
+
+$action = (string)($_POST['action'] ?? 'add');
+
+if (!isLoggedIn()) {
+    guestCartHandle($action);
 }
 
 $pdo     = db();
 $user_id = (int)currentUser()['user_id'];
-$action  = (string)($_POST['action'] ?? 'add');
 
-//Add cart
 if ($action === 'add') {
     $product_id = filter_input(INPUT_POST, 'product_id', FILTER_VALIDATE_INT);
     $quantity   = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
@@ -26,7 +32,6 @@ if ($action === 'add') {
         exit;
     }
 
-    //Explicitly reject 0, negative or invalid quantities instead of silently fixing
     if ($quantity === false || $quantity === null || $quantity < 1) {
         header('Location: index.php?err=invalid_qty');
         exit;
@@ -48,26 +53,22 @@ if ($action === 'add') {
         || $product['product_status'] !== 'approved'
         || $product['verification_status'] !== 'approved'
     ) {
-        header('Location: index.php?err=unavailable');
-        exit;
+        cartFinish('unavailable');
     }
 
     if ((int)$product['seller_user_id'] === $user_id) {
-        header('Location: index.php?err=own_product');
-        exit;
+        cartFinish('own_product');
     }
 
     $stock = (int)$product['product_stock'];
     if ($stock < 1) {
-        header('Location: index.php?err=out_of_stock');
-        exit;
+        cartFinish('out_of_stock');
     }
     if ($quantity > $stock) {
         header('Location: index.php?err=exceeds_stock&max=' . $stock);
         exit;
     }
 
-    //Find or create user's cart
     $stmt = $pdo->prepare("SELECT cart_id FROM carts WHERE user_id = ?");
     $stmt->execute([$user_id]);
     $cart = $stmt->fetch();
@@ -80,7 +81,6 @@ if ($action === 'add') {
         $cart_id = (int)$pdo->lastInsertId();
     }
 
-    //Check if product already exists in cart
     $stmt = $pdo->prepare("SELECT cart_item_id, quantity FROM cart_items WHERE cart_id = ? AND product_id = ?");
     $stmt->execute([$cart_id, $product_id]);
     $existing = $stmt->fetch();
@@ -98,11 +98,9 @@ if ($action === 'add') {
         $ins->execute([$cart_id, $product_id, $quantity]);
     }
 
-    header('Location: index.php?added=1');
-    exit;
+    cartFinish('ok');
 }
 
-//Update quantity
 if ($action === 'update') {
     $cart_item_id = filter_input(INPUT_POST, 'cart_item_id', FILTER_VALIDATE_INT);
     $quantity     = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
@@ -112,7 +110,6 @@ if ($action === 'update') {
         exit;
     }
 
-    //Explicitly reject 0 or negative quantities
     if ($quantity === false || $quantity === null || $quantity < 1) {
         header('Location: index.php?err=invalid_qty');
         exit;
@@ -156,7 +153,6 @@ if ($action === 'update') {
     exit;
 }
 
-//Remove item
 if ($action === 'remove') {
     $cart_item_id = filter_input(INPUT_POST, 'cart_item_id', FILTER_VALIDATE_INT);
 
