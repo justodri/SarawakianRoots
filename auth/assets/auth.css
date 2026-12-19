@@ -136,22 +136,27 @@ body { background: var(--sr-cream); }
    ===================================================================== */
 .login-bg, .auth-bg {
   --pic: url('login-bg-phone.jpg');
-  --pic-pos: center 28%;
+  --pic-pos: center 18%;
   background: #fbf8f2;
   min-height: calc(100vh - 57px);
   padding-bottom: 3rem;
 }
-@media (min-width: 576px) { .login-bg, .auth-bg { --pic: url('login-bg-desktop.jpg'); --pic-pos: 75% 35%; } }
+@media (min-width: 576px) { .login-bg, .auth-bg { --pic: url('login-bg-desktop.jpg'); --pic-pos: 70% 12%; } }
 
 /* Picture banner with a curved bottom */
 .login-bg::before, .auth-bg::before {
   content: "";
   display: block;
-  height: clamp(190px, 32vh, 320px);
+  height: clamp(190px, 29vw, 520px);
   background: var(--pic) var(--pic-pos) / cover no-repeat;
-  clip-path: ellipse(90% 100% at 50% 0%);
+  clip-path: ellipse(140% 100% at 50% 0%);
 }
 .auth-bg:has(.auth-profile)::before { height: clamp(160px, 26vh, 260px); }
+
+/* Phone: taller banner so the whole bird in the phone picture fits */
+@media (max-width: 575.98px) {
+  .login-bg::before, .auth-bg::before { height: 62vw; }
+}
 
 /* The form: straight on the page, centred, overlapping the curve a little */
 .login-bg .auth-page, .auth-bg .auth-page {
