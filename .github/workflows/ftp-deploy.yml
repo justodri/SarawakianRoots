@@ -1,4 +1,4 @@
-name: FTP Connection Test
+name: FTP Deployment Test
 
 on:
   workflow_dispatch:
@@ -12,17 +12,22 @@ jobs:
     timeout-minutes: 5
 
     steps:
-      - name: Test FTP connection
+      - name: Upload test file
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
+          FILE="deployment-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.txt"
+          echo "SarawakianRoots FTP deployment successful" > "$FILE"
+
           curl --fail --silent --show-error \
             --ssl-reqd \
             --connect-timeout 30 \
             --max-time 60 \
             --user "$FTP_USERNAME:$FTP_PASSWORD" \
-            --list-only "ftp://$FTP_SERVER/htdocs/" \
-            --output /dev/null
-          echo "FTP connection successful."
+            --upload-file "$FILE" \
+            "ftp://$FTP_SERVER/htdocs/$FILE"
+
+          echo "FTP deployment successful."
+          echo "Uploaded file: $FILE"
