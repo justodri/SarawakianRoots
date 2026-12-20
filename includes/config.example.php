@@ -16,10 +16,10 @@ return [
     'db_time_zone' => '+08:00',             // MySQL session time zone
     'log_file'     => null,                 // optional: path for the private DB error log
 
-    // ---- Receipt email (M5, checkout/_mailer.php) via PHPMailer + Gmail SMTP ----
+    // ---- Receipt email (M5, checkout/_mailer.php) via PHPMailer + Brevo SMTP ----
     // Leave smtp_user / smtp_pass empty to switch email off (orders still go through).
-    // smtp_pass is a Gmail APP PASSWORD (Google Account > Security > 2-Step Verification
-    // > App passwords), NOT your normal Gmail password. Put it only in config.php.
+    // smtp_pass is a Brevo SMTP Key
+    //  Put it only in config.php.
     'smtp_host'      => 'smtp-relay.brevo.com',
     'smtp_port'      => 587,
     'smtp_user'      => 'xxxxxxxx@smtp-brevo.com',   // Brevo SMTP LOGIN (from the SMTP tab)
