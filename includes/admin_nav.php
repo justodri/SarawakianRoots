@@ -1,5 +1,5 @@
 <?php
-// $active = 'index'|'approvals'|'products'|'categories'|'reports'|'audit'|'settings'
+// $active = 'index'|'approvals'|'products'|'categories'|'orders'|'users'|'reports'|'audit'|'settings'
 $active = $active ?? '';
 function nav_cls($k,$a){ return $k===$a ? 'nav-link active' : 'nav-link'; }
 ?>
@@ -15,6 +15,8 @@ function nav_cls($k,$a){ return $k===$a ? 'nav-link active' : 'nav-link'; }
         <li class="nav-item"><a class="<?= nav_cls('approvals',$active) ?>" href="approvals.php">Approvals</a></li>
         <li class="nav-item"><a class="<?= nav_cls('products',$active) ?>" href="products.php">Manage Products</a></li>
         <li class="nav-item"><a class="<?= nav_cls('categories',$active) ?>" href="categories.php">Categories</a></li>
+        <li class="nav-item"><a class="<?= nav_cls('orders',$active) ?>" href="orders.php">Orders</a></li>
+        <li class="nav-item"><a class="<?= nav_cls('users',$active) ?>" href="users.php">Users</a></li>
         <li class="nav-item"><a class="<?= nav_cls('reports',$active) ?>" href="reports.php">Reports</a></li>
         <li class="nav-item"><a class="<?= nav_cls('audit',$active) ?>" href="audit-log.php">Audit Logs</a></li>
         <li class="nav-item"><a class="<?= nav_cls('settings',$active) ?>" href="settings.php">Settings</a></li>
