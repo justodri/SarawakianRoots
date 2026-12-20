@@ -29,7 +29,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $delivery   = filter_input(INPUT_POST, 'delivery_fee', FILTER_VALIDATE_FLOAT);
         $service    = filter_input(INPUT_POST, 'service_fee', FILTER_VALIDATE_FLOAT);
 
-        // Matches order_items CHECK constraint: commission_rate BETWEEN 0 AND 30
         if ($commission === false || $commission === null || $commission < 0 || $commission > 30) {
             $error = 'Commission rate must be between 0.00% and 30.00%.';
         } elseif ($delivery === false || $delivery === null || $delivery < 0 || $delivery > 500) {
@@ -54,7 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $old = $oldValues[$key] ?? null;
                     $upd->execute([$val, $admin_id, $key]);
                     if ($old !== $val) {
-                        // Shared audit helper (M8, includes/audit.php)
                         logAudit($pdo, $admin_id, 'settings', 0, $key, $old, $val);
                     }
                 }
@@ -102,23 +100,7 @@ body{font-family:'Inter',sans-serif;background:#f9fafb;color:#1f2937;}
 </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg mb-4">
-  <div class="container">
-    <a class="navbar-brand" href="index.php">Sarawakian Roots <span style="color:#6b7280;font-weight:400;font-size:0.9rem;">Admin</span></a>
-    <div class="collapse navbar-collapse">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" href="index.php">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link" href="approvals.php">Approvals</a></li>
-        <li class="nav-item"><a class="nav-link" href="products.php">Manage Products</a></li>
-        <li class="nav-item"><a class="nav-link" href="categories.php">Categories</a></li>
-        <li class="nav-item"><a class="nav-link active" href="settings.php">Settings</a></li>
-        <li class="nav-item"><a class="nav-link" href="reports.php">Reports</a></li>
-        <li class="nav-item"><a class="nav-link" href="../index.php">View Home Page</a></li>
-      </ul>
-      <ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link text-danger" href="../auth/logout.php">Logout</a></li></ul>
-    </div>
-  </div>
-</nav>
+<?php $active = 'settings'; include __DIR__.'/../includes/admin_nav.php'; ?>
 
 <div class="container pb-5" style="max-width: 760px;">
   <div class="mb-4">

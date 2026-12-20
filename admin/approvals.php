@@ -88,6 +88,8 @@ $result = $pdo->query(
      ON p.seller_id = s.seller_id
      WHERE p.product_status = 'pending'"
 )->fetchAll(PDO::FETCH_ASSOC);
+
+$active = 'approvals';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -118,22 +120,7 @@ body{font-family:'Inter',sans-serif;background:#f9fafb;color:#1f2937;}
 </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg mb-4">
-  <div class="container">
-    <a class="navbar-brand" href="index.php">Sarawakian Roots <span style="color:#6b7280;font-weight:400;font-size:0.9rem;">Admin</span></a>
-    <div class="collapse navbar-collapse">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" href="index.php">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link active" href="approvals.php">Approvals</a></li>
-        <li class="nav-item"><a class="nav-link" href="products.php">Manage Products</a></li>
-        <li class="nav-item"><a class="nav-link" href="reports.php">Reports</a></li>
-        <li class="nav-item"><a class="nav-link" href="settings.php">Settings</a></li>
-        <li class="nav-item"><a class="nav-link" href="../index.php">View Home Page</a></li>
-      </ul>
-      <ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link text-danger" href="../auth/logout.php">Logout</a></li></ul>
-    </div>
-  </div>
-</nav>
+<?php include __DIR__.'/../includes/admin_nav.php'; ?>
 <div class="container pb-5">
   <div class="mb-4">
     <h1 class="fw-bold mb-1" style="color:#111827;">Product Approval Queue</h1>

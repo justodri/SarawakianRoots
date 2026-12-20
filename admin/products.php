@@ -1,18 +1,66 @@
 <?php
 require_once __DIR__ . '/../auth/guard.php';
-require_role('admin');
+require_once __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/security.php';
+require_once __DIR__ . '/../includes/audit.php';
 
-$config = require __DIR__ . '/../includes/config.php';
-$conn = new mysqli($config['db_host']??'127.0.0.1',$config['db_user']??'root',$config['db_pass']??'',$config['db_name']??'sarawakian_roots',$config['db_port']??3306);
-if ($conn->connect_error){ die("DB Failed: ".$conn->connect_error); }
+requireAdmin();
 
-if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_product'])){
-    $pid=$_POST['product_id']; $pn=$_POST['product_name']; $pp=$_POST['product_price']; $ps=$_POST['product_stock']; $pa=isset($_POST['product_available'])?1:0;
-    $stmt=$conn->prepare("UPDATE products SET product_name=?,product_price=?,product_stock=?,product_available=? WHERE product_id=?");
-    $stmt->bind_param("sdiis",$pn,$pp,$ps,$pa,$pid); $stmt->execute();
-    header("Location: products.php?updated=1"); exit();
+try { $pdo = db(); } catch (Throwable $e){ error_log($e->getMessage()); http_response_code(500); exit('Service temporarily unavailable.'); }
+$admin = currentUser();
+
+// --- HANDLE UPDATE ---
+if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['update_product'])) {
+    // 1. CSRF Check
+    if (!csrf_check()) { http_response_code(403); exit('Invalid CSRF token.'); }
+    
+    // 2. Input Validation
+    $pid = filter_var($_POST['product_id'] ?? null, FILTER_VALIDATE_INT);
+    $pn  = trim($_POST['product_name'] ?? '');
+    $pp  = filter_var($_POST['product_price'] ?? null, FILTER_VALIDATE_FLOAT);
+    $ps  = filter_var($_POST['product_stock'] ?? null, FILTER_VALIDATE_INT);
+    $pa  = isset($_POST['product_available']) ? 1 : 0;
+    
+    if (!$pid || $pid<1 || $pn==='' || $pp===false || $pp<0 || $ps===false || $ps<0) {
+        http_response_code(400); exit('Invalid input data.');
+    }
+
+    try {
+        $pdo->beginTransaction();
+        
+        // Lock row to prevent race conditions
+        $stmt=$pdo->prepare("SELECT product_name,product_price,product_stock,product_available FROM products WHERE product_id=? FOR UPDATE");
+        $stmt->execute([$pid]); 
+        $old=$stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if(!$old){ throw new RuntimeException('Product not found.'); }
+        
+        // Update
+        $stmt=$pdo->prepare("UPDATE products SET product_name=?,product_price=?,product_stock=?,product_available=? WHERE product_id=?");
+        $stmt->execute([$pn,$pp,$ps,$pa,$pid]);
+        
+        // 3. Audit Logging (only log what actually changed)
+        $changed=[];
+        if($old['product_name']!==$pn) $changed['product_name']=[$old['product_name'],$pn];
+        if((float)$old['product_price']!==$pp) $changed['product_price']=[(float)$old['product_price'],$pp];
+        if((int)$old['product_stock']!==$ps) $changed['product_stock']=[(int)$old['product_stock'],$ps];
+        if((int)$old['product_available']!==$pa) $changed['product_available']=[(int)$old['product_available'],$pa];
+        
+        foreach($changed as $field=>$vals){
+            if(!logAudit($pdo,(int)$admin['user_id'],'products',$pid,$field,(string)$vals[0],(string)$vals[1])) throw new RuntimeException('Audit logging failed.');
+        }
+        
+        $pdo->commit();
+        header("Location: products.php?updated=1"); exit;
+    } catch (Throwable $e){
+        if($pdo->inTransaction()) $pdo->rollBack();
+        error_log($e->getMessage()); http_response_code(500); exit('Unable to update product.');
+    }
 }
-$result=$conn->query("SELECT p.*,s.shop_name FROM products p LEFT JOIN seller_profiles s ON p.seller_id=s.seller_id ORDER BY p.posted_at DESC");
+
+// --- FETCH DATA ---
+$result=$pdo->query("SELECT p.*,s.shop_name FROM products p LEFT JOIN seller_profiles s ON p.seller_id=s.seller_id ORDER BY p.posted_at DESC")->fetchAll(PDO::FETCH_ASSOC);
+$active='products';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -43,44 +91,29 @@ body{font-family:'Inter',sans-serif;background:#f9fafb;color:#1f2937;}
 </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg mb-4">
-  <div class="container">
-    <a class="navbar-brand" href="index.php">Sarawakian Roots <span style="color:#6b7280;font-weight:400;font-size:0.9rem;">Admin</span></a>
-    <div class="collapse navbar-collapse">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" href="index.php">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link" href="approvals.php">Approvals</a></li>
-        <li class="nav-item"><a class="nav-link active" href="products.php">Manage Products</a></li>
-        <li class="nav-item"><a class="nav-link" href="reports.php">Reports</a></li>
-        <li class="nav-item"><a class="nav-link" href="settings.php">Settings</a></li>
-        <li class="nav-item"><a class="nav-link" href="../index.php">View Home Page</a></li>
-      </ul>
-      <ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link text-danger" href="../auth/logout.php">Logout</a></li></ul>
-    </div>
-  </div>
-</nav>
+<?php include __DIR__.'/../includes/admin_nav.php'; ?>
 <div class="container pb-5">
-  <div class="mb-4">
-    <h1 class="fw-bold mb-1" style="color:#111827;">Manage All Products</h1>
-    <p class="text-muted mb-0">Edit product details, pricing, and availability.</p>
-  </div>
+  <div class="mb-4"><h1 class="fw-bold mb-1" style="color:#111827;">Manage All Products</h1><p class="text-muted mb-0">Edit product details, pricing, and availability.</p></div>
   <?php if(isset($_GET['updated'])): ?><div class="alert alert-success border-0 shadow-sm" style="border-radius:12px;">Product updated successfully!</div><?php endif; ?>
-  <?php if($result->num_rows>0): ?>
+  <?php if($result): ?>
     <div class="modern-card p-4"><div class="table-responsive"><table class="table">
       <thead><tr><th>ID</th><th>Product Name</th><th>Seller</th><th>Price (RM)</th><th>Stock</th><th>Status</th><th>Available</th><th>Actions</th></tr></thead>
       <tbody>
-      <?php while($row=$result->fetch_assoc()): ?>
+      <?php foreach($result as $row): ?>
         <tr>
-          <td class="text-muted"><?= $row['product_id'] ?></td>
-          <td><form method="POST" class="d-flex gap-2 align-items-center"><input type="hidden" name="product_id" value="<?= $row['product_id'] ?>"><input type="text" name="product_name" value="<?= htmlspecialchars($row['product_name']) ?>" class="form-control" style="min-width:200px;"></td>
-          <td><?= htmlspecialchars($row['shop_name']??'Unknown') ?></td>
-          <td><input type="number" name="product_price" value="<?= $row['product_price'] ?>" step="0.01" class="form-control" style="width:100px;"></td>
-          <td><input type="number" name="product_stock" value="<?= $row['product_stock'] ?>" class="form-control" style="width:80px;"></td>
-          <td><span class="badge-status badge-<?= $row['product_status'] ?>"><?= ucfirst($row['product_status']) ?></span></td>
+          <td class="text-muted"><?= (int)$row['product_id'] ?></td>
+          <td><form method="POST" class="d-flex gap-2 align-items-center">
+            <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+            <input type="hidden" name="product_id" value="<?= (int)$row['product_id'] ?>">
+            <input type="text" name="product_name" value="<?= e($row['product_name']) ?>" class="form-control" style="min-width:200px;"></td>
+          <td><?= e($row['shop_name']??'Unknown') ?></td>
+          <td><input type="number" name="product_price" value="<?= $row['product_price'] ?>" step="0.01" min="0" class="form-control" style="width:100px;"></td>
+          <td><input type="number" name="product_stock" value="<?= $row['product_stock'] ?>" min="0" class="form-control" style="width:80px;"></td>
+          <td><span class="badge-status badge-<?= e($row['product_status']) ?>"><?= ucfirst(e($row['product_status'])) ?></span></td>
           <td><div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="product_available" <?= $row['product_available']?'checked':'' ?> style="cursor:pointer;"></div></td>
           <td><button type="submit" name="update_product" class="btn btn-save">Save</button></form></td>
         </tr>
-      <?php endwhile; ?>
+      <?php endforeach; ?>
       </tbody></table></div></div>
   <?php else: ?>
     <div class="modern-card p-4 text-center text-muted">No products found.</div>
