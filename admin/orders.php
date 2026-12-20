@@ -165,33 +165,17 @@ sort($pageNumbers);
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="../assets/css/style.css" rel="stylesheet">
   <link href="../checkout/assets/checkout.css" rel="stylesheet">
+  <style>
+    /* Same look as the shared admin menu on the other admin pages */
+    .navbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:1rem 0;}
+    .navbar-brand{color:#1e3a2f!important;font-weight:700;font-size:1.25rem;}
+    .nav-link{color:#4b5563!important;font-weight:500;}
+    .nav-link:hover,.nav-link.active{color:#1e3a2f!important;}
+  </style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
-<nav class="navbar navbar-expand-lg bg-white border-bottom sr-admin-nav">
-  <div class="container">
-    <a class="navbar-brand fw-bold brand-mark" href="<?= e(app_url('admin/index.php')) ?>">Sarawakian<span>Roots</span></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav"
-            aria-controls="adminNav" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="adminNav">
-      <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link" href="<?= e(app_url('admin/dashboard/index.php')) ?>">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link" href="<?= e(app_url('admin/approve_products.php')) ?>">Approvals</a></li>
-        <li class="nav-item"><a class="nav-link" href="<?= e(app_url('admin/manage_products.php')) ?>">Products</a></li>
-        <li class="nav-item"><a class="nav-link active" aria-current="page" href="orders.php">Orders</a></li>
-      </ul>
-      <div class="d-flex align-items-center gap-3">
-        <span class="fw-semibold" style="color:var(--sr-green)"><?= e($admin['full_name'] ?? 'Admin') ?></span>
-        <form method="post" action="<?= e(auth_url('logout.php')) ?>" class="m-0">
-          <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-          <button class="btn btn-sr-outline btn-sm">Logout</button>
-        </form>
-      </div>
-    </div>
-  </div>
-</nav>
+<?php $active = 'orders'; include __DIR__ . '/../includes/admin_nav.php'; ?>
 
 <main id="main-content" class="sr-checkout">
   <div class="container sr-container">
