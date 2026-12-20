@@ -19,9 +19,6 @@ require_once __DIR__ . '/../includes/orders.php';    // changeOrderStatus(), get
 require_once __DIR__ . '/../auth/validation.php';    // MY_STATES list (M2)
 require_once __DIR__ . '/_mailer.php';               // sendReceiptEmail() (M5)
 
-/** Business rule 4: at most 10 of one product per order. */
-const MAX_QTY_PER_PRODUCT = 10;
-
 const PAYMENT_METHODS = [
     'card'    => ['Credit / debit card', 'Demo only. No card details are collected.'],
     'fpx'     => ['FPX online banking', 'Pay straight from your bank account.'],
@@ -273,12 +270,11 @@ function tidyCart(PDO $pdo, int $userId): array
             $notices[] = $problem . ' It was removed from your cart.';
             continue;
         }
-        $max = min((int)$line['product_stock'], MAX_QTY_PER_PRODUCT);
+        // Business rule 4: cart quantity cannot exceed available stock.
+        $max = (int)$line['product_stock'];
         if ((int)$line['quantity'] > $max) {
             $update->execute([$max, $line['cart_item_id']]);
-            $notices[] = (int)$line['product_stock'] < MAX_QTY_PER_PRODUCT && $max === (int)$line['product_stock']
-                ? sprintf('"%s" now has only %d left. Your quantity was updated.', $line['product_name'], $max)
-                : sprintf('You can buy at most %d of "%s". Your quantity was updated.', MAX_QTY_PER_PRODUCT, $line['product_name']);
+            $notices[] = sprintf('"%s" now has only %d left. Your quantity was updated.', $line['product_name'], $max);
         }
     }
     return $notices;
@@ -455,8 +451,8 @@ function placeOrder(PDO $pdo, int $userId, array $checkout, bool $simulateFailur
             $problem = productProblem($p, $userId);
             if ($problem !== null) {
                 $errors[] = $problem;
-            } elseif ($qty < 1 || $qty > MAX_QTY_PER_PRODUCT) {
-                $errors[] = sprintf('You can buy 1 to %d of "%s".', MAX_QTY_PER_PRODUCT, $p['product_name']);
+            } elseif ($qty < 1) {
+                $errors[] = sprintf('Please choose at least 1 of "%s".', $p['product_name']);
             } elseif ($qty > (int)$p['product_stock']) {
                 $errors[] = sprintf('Sorry, "%s" now has only %d left.', $p['product_name'], (int)$p['product_stock']);
             }

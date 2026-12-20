@@ -8,6 +8,7 @@
 //       seller -> Seller Centre if approved, otherwise the status page
 //       buyer  -> the home page
 require_once __DIR__ . '/_bootstrap.php';
+require_once __DIR__ . '/../includes/guest_cart.php';   // guest cart (M3)
 
 // Lock the login for 5 minutes after 5 wrong passwords
 const MAX_ATTEMPTS = 5;
@@ -82,6 +83,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'shop_name'     => $user['shop_name'],
                 'seller_status' => $user['verification_status'],
             ];
+
+            // Merge any guest cart items into this user's database cart
+            $merged = mergeGuestCartIntoUser((int)$user['user_id']);
+            if ($merged > 0) {
+                $_SESSION['cart_merged'] = $merged;
+            }
 
             // Back to the page they came from (any role), otherwise their own home page
             $dest = $redirect ?: home_for($_SESSION['user']);
