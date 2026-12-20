@@ -2,7 +2,7 @@
 
 A marketplace for Sarawak crafts and local products. Local **sellers** list their products, **buyers** browse and buy them, and the **admin** approves products, sets the commission rate and monitors sales.
 
-TMT3693 / TMN3223 Web Application Development – Final Assessment.
+TMN3223 Web Application Development – Final Assessment.
 
 ## Users
 
