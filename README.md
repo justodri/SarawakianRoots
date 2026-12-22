@@ -138,16 +138,16 @@ SarawakianRoots/
 
 Group 9, TMN3223 (G01).
 
-| Member | Name | Module | Files |
-|---|---|---|---|
-| M1 | Audrey Chan Hui Jing | Database, architecture, business rules | `database/`, `includes/db.php` |
-| M2 | Darryl Anak Staban Lanjang | Accounts, roles, become-a-seller, user management | `auth/`, `orders/`, `admin/users.php`, `includes/auth.php` |
-| M3 | Mohammad Aeman bin Muzaldi | Home, catalogue, shops, main AJAX | `index.php`, `catalog/`, `shops/`, `api/products.php`, `includes/header.php`, `includes/footer.php`, `assets/` |
-| M4 | Jill Albright Gabriel | Cart, categories, commission setting | `cart/`, `api/cart.php`, `includes/guest_cart.php`, `admin/categories.php`, `admin/settings.php` |
-| M5 | Muhammad Haziq bin Lukman | Checkout, payment, orders, email | `checkout/`, `admin/orders.php`, `includes/orders.php`, `lib/PHPMailer/` |
-| M6 | Muhammad Kamal Hazman bin Mohd Othman | Seller Centre | `seller/` |
-| M7 | Danish Adreean bin Azree | Approvals, admin product control, KPI dashboard | `admin/index.php`, `admin/approvals.php`, `admin/products.php`, `admin/reports.php`, `api/reports.php`, `includes/admin_nav.php` |
-| M8 | Muhammad Izz bin Mohd Dzulfikhar | Security, audit log, deployment | `includes/security.php`, `includes/session.php`, `includes/audit.php`, `admin/audit-log.php`, `errors/`, `.htaccess`, `.github/` |
+| Member | Name | Matric No. | Module | Files |
+|---|---|---|---|---|
+| M1 | Audrey Chan Hui Jing | 103447 | Database, architecture, business rules | `database/`, `includes/db.php` |
+| M2 | Darryl Anak Staban Lanjang | 103794 | Accounts, roles, become-a-seller, user management | `auth/`, `orders/`, `admin/users.php`, `includes/auth.php` |
+| M3 | Mohammad Aeman bin Muzaldi | 105045 | Home, catalogue, shops, main AJAX | `index.php`, `catalog/`, `shops/`, `api/products.php`, `includes/header.php`, `includes/footer.php`, `assets/` |
+| M4 | Jill Albright Gabriel | 104554 | Cart, categories, commission setting | `cart/`, `api/cart.php`, `includes/guest_cart.php`, `admin/categories.php`, `admin/settings.php` |
+| M5 | Muhammad Haziq bin Lukman | 102743 | Checkout, payment, orders, email | `checkout/`, `admin/orders.php`, `includes/orders.php`, `lib/PHPMailer/` |
+| M6 | Muhammad Kamal Hazman bin Mohd Othman | 102756 | Seller Centre | `seller/` |
+| M7 | Danish Adreean bin Azree | 103778 | Approvals, admin product control, KPI dashboard | `admin/index.php`, `admin/approvals.php`, `admin/products.php`, `admin/reports.php`, `api/reports.php`, `includes/admin_nav.php` |
+| M8 | Muhammad Izz bin Mohd Dzulfikhar | 102752 | Security, audit log, deployment | `includes/security.php`, `includes/session.php`, `includes/audit.php`, `admin/audit-log.php`, `errors/`, `.htaccess`, `.github/` |
 
 ## Business rules
 
@@ -190,15 +190,20 @@ If these are empty, checkout still works and the email is skipped. Failures are 
 
 ## Test accounts
 
-Seed accounts (passwords are shared within the team, not in this repository):
+Seed accounts from `database/seed.sql`, for testing only:
 
-| Role | Email | Notes |
-|---|---|---|
-| Admin | `admin@sarawakianroots.my` | |
-| Buyer | `jilly@gmail.com`, `danish@gmail.com`, `darryl@gmail.com`, `mal@gmail.com` | |
-| Seller (approved) | `audrey@gmail.com`, `haziq@gmail.com`, `bawi@gmail.com` | Borneo Atelier, Samarahan Coffee Lepak, Rumah Anyam Sarawak |
-| Seller (pending) | `aeman@gmail.com` | Kuching Foodie |
-| Seller (rejected) | `izz@gmail.com` | Yolorism |
+| Role | Email | Password | Notes |
+|---|---|---|---|
+| Admin | `admin@sarawakianroots.my` | `admin_pass` | |
+| Seller (approved) | `audrey@gmail.com` | `epic_pass1` | Borneo Atelier |
+| Buyer | `jilly@gmail.com` | `epic_pass2` | |
+| Seller (approved) | `haziq@gmail.com` | `epic_pass3` | Samarahan Coffee Lepak |
+| Buyer | `danish@gmail.com` | `epic_pass4` | |
+| Seller (pending) | `aeman@gmail.com` | `epic_pass5` | Kuching Foodie |
+| Buyer | `darryl@gmail.com` | `epic_pass6` | |
+| Seller (rejected) | `izz@gmail.com` | `epic_pass7` | Yolorism |
+| Buyer | `mal@gmail.com` | `epic_pass8` | |
+| Seller (approved) | `bawi@gmail.com` | `epic_pass9` | Rumah Anyam Sarawak |
 
 ## Third-party code
 
