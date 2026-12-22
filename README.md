@@ -124,39 +124,45 @@ SarawakianRoots/
 ├── docs/                      # M3 wireframes and integration notes
 │
 ├── database/
-│   ├── schema.sql             # Table structure
+│   ├── schema.sql             # Table structure (18 tables)
 │   ├── seed.sql               # Sample data and test accounts
 │   ├── changes/               # Migrations for databases imported earlier (run in order)
 │   └── ERD Latest 13_12_2026.drawio
 │
 └── .github/workflows/
-    └── php-ci.yml             # PHP syntax check on every push and pull request
+    ├── php-ci.yml             # PHP syntax check on every push and pull request
+    └── ftp-deploy.yml         # FTP deployment test to InfinityFree after PHP CI passes on main
 ```
 
-## Folder ownership
+## Team and folder ownership
 
-| Member | Module | Files |
-|---|---|---|
-| M1 | Database, architecture, business rules | `database/`, `includes/db.php` |
-| M2 | Accounts, roles, become-a-seller, user management | `auth/`, `orders/`, `admin/users.php`, `includes/auth.php` |
-| M3 | Home, catalogue, shops, main AJAX | `index.php`, `catalog/`, `shops/`, `api/products.php`, `includes/header.php`, `includes/footer.php`, `assets/` |
-| M4 | Cart, categories, commission setting | `cart/`, `api/cart.php`, `includes/guest_cart.php`, `admin/categories.php`, `admin/settings.php` |
-| M5 | Checkout, payment, orders, email | `checkout/`, `admin/orders.php`, `includes/orders.php`, `lib/PHPMailer/` |
-| M6 | Seller Centre | `seller/` |
-| M7 | Approvals, admin product control, KPI dashboard | `admin/index.php`, `admin/approvals.php`, `admin/products.php`, `admin/reports.php`, `api/reports.php`, `includes/admin_nav.php` |
-| M8 | Security, audit log, deployment | `includes/security.php`, `includes/session.php`, `includes/audit.php`, `admin/audit-log.php`, `errors/`, `.htaccess`, `.github/` |
+Group 9, TMN3223 (G01).
+
+| Member | Name | Module | Files |
+|---|---|---|---|
+| M1 | Audrey Chan Hui Jing | Database, architecture, business rules | `database/`, `includes/db.php` |
+| M2 | Darryl Anak Staban Lanjang | Accounts, roles, become-a-seller, user management | `auth/`, `orders/`, `admin/users.php`, `includes/auth.php` |
+| M3 | Mohammad Aeman bin Muzaldi | Home, catalogue, shops, main AJAX | `index.php`, `catalog/`, `shops/`, `api/products.php`, `includes/header.php`, `includes/footer.php`, `assets/` |
+| M4 | Jill Albright Gabriel | Cart, categories, commission setting | `cart/`, `api/cart.php`, `includes/guest_cart.php`, `admin/categories.php`, `admin/settings.php` |
+| M5 | Muhammad Haziq bin Lukman | Checkout, payment, orders, email | `checkout/`, `admin/orders.php`, `includes/orders.php`, `lib/PHPMailer/` |
+| M6 | Muhammad Kamal Hazman bin Mohd Othman | Seller Centre | `seller/` |
+| M7 | Danish Adreean bin Azree | Approvals, admin product control, KPI dashboard | `admin/index.php`, `admin/approvals.php`, `admin/products.php`, `admin/reports.php`, `api/reports.php`, `includes/admin_nav.php` |
+| M8 | Muhammad Izz bin Mohd Dzulfikhar | Security, audit log, deployment | `includes/security.php`, `includes/session.php`, `includes/audit.php`, `admin/audit-log.php`, `errors/`, `.htaccess`, `.github/` |
 
 ## Business rules
 
 Enforced on the server, not only in the interface.
 
-1. Only admin-approved products from approved, active sellers are shown and can be bought, even by direct URL. *(M3, M5, M7)*
+1. Only admin-approved products from approved, active sellers are shown and can be bought, even by direct URL. *(M3, M4, M5, M7)*
 2. A seller cannot add their own products to the cart or buy them. *(M4, rechecked by M5)*
-3. Commission = item total × current rate. It is stored on each order item at checkout, so changing the rate never changes past orders. *(M5, M4)*
-4. Cart quantity cannot exceed the available stock or 10 per product. *(M4, rechecked by M5)*
+3. Commission = item total × current rate. It is stored on each order item at checkout, so changing the rate never changes past orders. *(M5, rate set by M4)*
+4. Cart quantity must be a whole number from 1 to the available stock. It is rechecked at checkout while the product rows are locked, so two buyers can't both buy the last unit. *(M4, rechecked by M5)*
 5. An order can only be cancelled before Processing, and cancelling restores the stock. *(M5)*
-6. *Lecturer rule 1 – to be added when issued.*
-7. *Lecturer rule 2 – to be added when issued.*
+
+Seller Centre rules *(M6)*:
+
+- A product that has past orders can't be deleted, only deactivated or reactivated, so old receipts stay intact.
+- Adding or editing a product sets it back to `pending` until the admin approves it.
 
 Order flow: `pending_payment → confirmed → processing → completed`, plus `cancelled` and `failed`. Invalid transitions are rejected by `changeOrderStatus()`.
 
